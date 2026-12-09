@@ -6,25 +6,37 @@
     <title>{{MARCA}} — DesignProd</title>
     <meta name="description" content="Aplicativos online e ferramentas de desktop do estúdio {{NOME_COMPLETO}}." />
     <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#181a1f" />
     <link rel="icon" href="data:image/svg+xml,{{FAVICON}}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Material+Symbols+Outlined&amp;icon_names=apps,bookmark,code,download,grid_view,install_desktop,menu_book,search,star,view_list&amp;display=swap" />
     <link rel="stylesheet" href="styles.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap"><meta name="theme-color" content="#181a1f"><link rel="stylesheet" href="/ibd-theme.css"></head>
+    <link rel="stylesheet" href="/ibd-theme.css" />
+  </head>
   <body>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-    <header class="topo">
-      <div class="topo-marca">
-        <span class="ibd-mark" aria-hidden="true">ib<span class="ibd-dot">.</span></span>
-        <h1>designprod<span class="ibd-dot">.</span></h1>
-        <span class="subtitulo">Ferramentas de produção</span>
+    <header class="topo topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <a class="brand topo-marca" href="./" aria-label="DesignProd — Ferramentas de produção IBD">
+            <span class="brand-mark ibd-mark" aria-hidden="true">ib<span class="brand-dot ibd-dot">.</span></span>
+            <span class="brand-text">
+              <h1 class="brand-name">designprod<span class="brand-dot ibd-dot">.</span></h1>
+              <span class="brand-sub subtitulo">FERRAMENTAS DE PRODUÇÃO · IBD</span>
+            </span>
+          </a>
+          <span class="version">v{{VERSAO}} · suite</span>
+        </div>
+        <nav class="navegacao suite-switcher" aria-label="Área de trabalho">
+          <button type="button" id="abrir-biblioteca" class="suite-tab" aria-pressed="true" aria-controls="biblioteca">Ferramentas</button>
+          <button type="button" id="abrir-favoritos" class="suite-tab" aria-pressed="false" aria-controls="favoritos">Favoritos <span class="aba-contador" id="contador-favoritos">0</span></button>
+          <a class="suite-tab" href="/scripts/">Scripts</a>
+          <a class="suite-tab" href="/tutoriais/">Tutoriais</a>
+          <button type="button" id="abrir-instalacao" class="suite-tab" aria-pressed="false" aria-controls="instalacao">Instalação</button>
+        </nav>
+        <nav class="topo-acoes" id="acoes-repo" aria-label="Repositório"></nav>
       </div>
-      <nav class="navegacao" aria-label="Área de trabalho">
-        <button type="button" id="abrir-biblioteca" aria-pressed="true" aria-controls="biblioteca">Ferramentas</button>
-        <button type="button" id="abrir-favoritos" aria-pressed="false" aria-controls="favoritos">Favoritos <span class="aba-contador" id="contador-favoritos">0</span></button>
-        <a href="/scripts/">Scripts</a>
-        <a href="/tutoriais/">Tutoriais</a>
-        <button type="button" id="abrir-instalacao" aria-pressed="false" aria-controls="instalacao">Instalação</button>
-      </nav>
-      <nav class="topo-acoes" id="acoes-repo" aria-label="Repositório"></nav>
     </header>
 
     <div class="barra-opcoes">

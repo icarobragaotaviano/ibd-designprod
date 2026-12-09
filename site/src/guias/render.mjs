@@ -33,7 +33,7 @@ function acoes(f) {
 }
 
 function pagina(secao, titulo, descricao, conteudo) {
-  const aba = (id, rotulo) => `<a href="/${id}/"${secao === id ? ' aria-current="page"' : ''}>${rotulo}</a>`;
+  const aba = (id, rotulo) => `<a class="suite-tab" href="/${id}/"${secao === id ? ' aria-current="page"' : ''}>${rotulo}</a>`;
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -51,10 +51,18 @@ function pagina(secao, titulo, descricao, conteudo) {
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-  <header class="topo-guia">
-    <div class="largura topo-interno">
-      <a class="marca-site" href="/"><span class="monograma" aria-hidden="true">ib<span>.</span></span>designprod<span>.</span></a>
-      <nav aria-label="DesignProd"><a href="/">Ferramentas</a>${aba('scripts','Scripts')}${aba('tutoriais','Tutoriais')}</nav>
+  <header class="topo-guia topbar">
+    <div class="largura topbar-inner topo-interno">
+      <div class="brand-group">
+        <a class="brand marca-site" href="/">
+          <span class="brand-mark monograma" aria-hidden="true">ib<span>.</span></span>
+          <span class="brand-text">
+            <span class="brand-name">designprod<span class="brand-dot">.</span></span>
+            <span class="brand-sub">ESTÚDIO DE PRODUÇÃO GRÁFICA · IBD</span>
+          </span>
+        </a>
+      </div>
+      <nav class="suite-switcher" aria-label="DesignProd"><a class="suite-tab" href="/">Ferramentas</a>${aba('scripts','Scripts')}${aba('tutoriais','Tutoriais')}</nav>
     </div>
   </header>
   <main class="largura" id="conteudo">

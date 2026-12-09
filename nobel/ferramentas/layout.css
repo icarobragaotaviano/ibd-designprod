@@ -3,11 +3,11 @@ html:has(body[data-app-layout]) { background: var(--surface); }
 body[data-app-layout] { --largura-app: 1360px; min-height: 100dvh; font-size: 1rem; }
 body[data-app-layout] .ibd-nav {
   max-width: var(--largura-app);
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: clamp(.75rem, 2vw, 1.5rem);
   padding-inline: clamp(1rem, 3.2vw, 2.5rem);
 }
-body[data-app-layout] .ibd-nav button { margin-inline-start: auto; min-height: 2.5rem; }
+body[data-app-layout] .ibd-nav button { min-height: 2.35rem; }
 body[data-app-layout] a { color: var(--secondary); }
 body[data-app-layout] .ibd-sign { color: var(--ink); white-space: nowrap; }
 body[data-app-layout] main {
@@ -31,8 +31,9 @@ body[data-app-layout] .painel {
 }
 body[data-app-layout] :is(.painel > form, .painel > article) {
   min-width: 0;
-  padding: clamp(.875rem, 2vw, 1.5rem);
-  box-shadow: inset 0 1px 0 #ffffff09, 0 12px 32px #0003;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 14px 36px rgba(0, 0, 0, 0.28);
 }
 body[data-app-layout] fieldset {
   min-width: 0;
@@ -67,7 +68,7 @@ body[data-app-layout] :is(input:not([type=checkbox]),select,textarea) {
   border: 1px solid var(--rule);
   font-size: 1rem;
 }
-body[data-app-layout] :is(input,select,textarea):focus { border-color: var(--secondary); }
+body[data-app-layout] :is(input,select,textarea):focus { border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(104, 168, 232, 0.18); }
 body[data-app-layout] textarea { height: auto; min-height: 6.5rem; resize: vertical; }
 body[data-app-layout] input[type=checkbox] { width: 1.125rem; height: 1.125rem; accent-color: var(--accent); }
 body[data-app-layout] .check-row {
@@ -125,7 +126,7 @@ body[data-app-layout] .sr-only {
 }
 .parametros-avancados {
   border: 1px solid var(--rule);
-  border-radius: 9px;
+  border-radius: 12px;
   background: var(--raised);
   margin: .6rem 0;
 }
@@ -154,10 +155,17 @@ body[data-app-layout] .parametros-avancados fieldset { padding: .7rem; margin: 0
 }
 .metricas > div {
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: linear-gradient(var(--raised),var(--stage-bg));
-  padding: .65rem .7rem;
+  border-top: 2px solid color-mix(in srgb, var(--secondary) 38%, transparent);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(32, 35, 42, 0.92));
+  padding: .7rem .75rem;
   min-width: 0;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease, box-shadow 150ms ease;
+}
+.metricas > div:hover {
+  transform: translateY(-2px);
+  border-color: var(--secondary);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.26);
 }
 .metricas dt { color: var(--ink-soft); font-size: .82rem; }
 .metricas dd { margin: .28rem 0 0; font: 700 clamp(.94rem,2vw,1.32rem)/1.35 var(--mono); }
@@ -167,7 +175,7 @@ body[data-app-layout] .parametros-avancados fieldset { padding: .7rem; margin: 0
   place-items: center;
   background: var(--stage-bg);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: clamp(.7rem,2vw,1.4rem);
   min-height: 12rem;
 }
