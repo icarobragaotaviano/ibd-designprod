@@ -6,8 +6,8 @@
 - Os apps Adobe que você quiser usar
 
 ```bash
-git clone https://github.com/icarobragaotaviano/designprod.git
-cd designprod
+git clone https://github.com/icarobragaotaviano/ibd-designprod.git
+cd ibd-designprod
 npm run validate
 ```
 
@@ -50,7 +50,7 @@ O instalador procura nos caminhos padrão:
 Instalação em local não padrão: copie um lançador gerado ou crie o arquivo à mão com uma linha:
 
 ```jsx
-#include "/caminho/para/designprod/apps/photoshop/scripts/exportar-camadas.jsx"
+#include "/caminho/para/ibd-designprod/apps/photoshop/scripts/exportar-camadas.jsx"
 ```
 
 ### Erro de permissão no macOS

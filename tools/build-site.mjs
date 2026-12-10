@@ -322,7 +322,7 @@ const substituicoes = {
   MARCA: marca.nome,
   NOME_COMPLETO: marca.nomeCompleto || marca.nome,
   VERSAO: catalogo.versao,
-  CLONE: repo ? `${repo.url}.git` : 'git@github.com:SEU-USUARIO/designprod.git',
+  CLONE: repo ? `${repo.url}.git` : 'git@github.com:SEU-USUARIO/ibd-designprod.git',
   FAVICON: encodeURIComponent(favicon),
   DADOS: JSON.stringify(dados)
 };
@@ -355,6 +355,7 @@ await Promise.all([
 await writeFile(path.join(SAIDA, 'icones.js'), gerarCodigoIconesJs(), 'utf8');
 await cp(path.join(SRC, 'plugin-builder.js'), path.join(SAIDA, 'plugin-builder.js'));
 await cp(path.join(SRC, 'app.js'), path.join(SAIDA, 'app.js'));
+await cp(path.join(SRC, 'ibd-apps-launcher.js'), path.join(SAIDA, 'ibd-apps-launcher.js'));
 
 // Os arquivos prontos para usar no app, um por ferramenta.
 for (const { destino, texto } of prontos) {

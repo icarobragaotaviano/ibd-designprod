@@ -48,6 +48,7 @@ function pagina(secao, titulo, descricao, conteudo) {
   <link rel="stylesheet" href="/ibd-theme.css">
   <link rel="stylesheet" href="/guias.css">
   <script src="/guias.js" defer></script>
+  <script src="/ibd-apps-launcher.js" data-current-app="ibd-designprod" defer></script>
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -63,6 +64,7 @@ function pagina(secao, titulo, descricao, conteudo) {
         </a>
       </div>
       <nav class="suite-switcher" aria-label="DesignProd"><a class="suite-tab" href="/">Ferramentas</a>${aba('scripts','Scripts')}${aba('tutoriais','Tutoriais')}</nav>
+      <div class="ibd-launcher-slot" data-ibd-launcher="ibd-designprod"></div>
     </div>
   </header>
   <main class="largura" id="conteudo">
