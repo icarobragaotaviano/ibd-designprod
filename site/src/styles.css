@@ -196,6 +196,19 @@ button:disabled { cursor: default; opacity: 0.5; }
   border: 1px solid rgba(104, 168, 232, 0.25);
 }
 
+.contexto.is-filtered {
+  color: var(--acento);
+  background: rgba(240, 196, 25, 0.12);
+  border-color: rgba(240, 196, 25, 0.35);
+}
+
+.limpar-filtros-btn {
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+}
+
 .modos {
   display: inline-flex;
   margin-left: auto;

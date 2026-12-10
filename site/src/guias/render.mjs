@@ -75,7 +75,7 @@ function pagina(secao, titulo, descricao, conteudo) {
 }
 
 function busca(rotulo, dica) {
-  return `<div class="busca" hidden><label for="buscar-guias">${rotulo}</label><input id="buscar-guias" type="search" placeholder="${dica}" autocomplete="off"><output id="resultado-busca" aria-live="polite"></output></div>`;
+  return `<div class="busca" hidden><label for="buscar-guias">${rotulo}</label><span class="busca-campo"><input id="buscar-guias" type="search" placeholder="${dica}" autocomplete="off" aria-keyshortcuts="/"><kbd class="busca-kbd" aria-hidden="true">/</kbd></span><button type="button" id="limpar-busca-guias" class="busca-limpar" hidden>Limpar</button><output id="resultado-busca" aria-live="polite"></output></div>`;
 }
 
 function renderLicao(licao, porId) {

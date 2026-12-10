@@ -41,6 +41,7 @@
   var elResultados = document.getElementById('resultados');
   var elTitulo = document.getElementById('titulo-biblioteca');
   var elContexto = document.getElementById('contexto');
+  var elLimparFiltros = document.getElementById('limpar-filtros');
 
   var mapaFerramentas = {};
   ferramentas.forEach(function (f) { mapaFerramentas[f.id] = f; });
@@ -92,10 +93,24 @@
   }
 
   function atualizarContexto() {
+    var temFiltroAtivo = Boolean(estado.termo) || plataforma !== 'todas' || estado.app !== 'todos';
+    if (elLimparFiltros) elLimparFiltros.hidden = !temFiltroAtivo || estado.area === 'instalacao';
     if (!elContexto) return;
+    if (elContexto.classList) elContexto.classList.toggle('is-filtered', temFiltroAtivo && estado.area !== 'instalacao');
     if (estado.area === 'favoritos') elContexto.textContent = 'Favoritos salvos';
     else if (estado.area === 'instalacao') elContexto.textContent = 'Guia de instalação';
     else elContexto.textContent = estado.app === 'todos' ? 'Todos os aplicativos' : nomeDoApp(estado.app);
+  }
+  if (elLimparFiltros) {
+    elLimparFiltros.addEventListener('click', function () {
+      plataforma = 'todas';
+      estado.app = 'todos';
+      estado.termo = '';
+      if (elBusca) elBusca.value = '';
+      if (estado.area === 'instalacao') mostrarArea('biblioteca');
+      gravarEndereco();
+      render();
+    });
   }
 
   function mostrarArea(area) {
@@ -371,10 +386,14 @@
       elBusca.select();
     }
     if (e.key === 'Escape' && document.activeElement === elBusca) {
-      elBusca.value = '';
-      estado.termo = '';
-      gravarEndereco();
-      render();
+      if (elBusca.value) {
+        elBusca.value = '';
+        estado.termo = '';
+        gravarEndereco();
+        render();
+      } else if (elBusca.blur) {
+        elBusca.blur();
+      }
     }
   });
 
