@@ -426,7 +426,7 @@ async function buildCorelScripts() {
     // O editor VBA no Windows em português importa módulos ANSI com CRLF.
     const texto = fonte.replace(/\r?\n/g, '\r\n');
     if (/[^\x00-\xff]/.test(texto)) throw new Error('Caractere fora do Latin-1 em ' + f.arquivo);
-    entradas.push({ nome: 'scripts/' + path.basename(f.arquivo), dados: Buffer.from(texto, 'latin1') });
+    entradas.push({ nome: 'ibd/' + path.basename(f.arquivo), dados: Buffer.from(texto, 'latin1') });
   }
   if (!entradas.length) throw new Error('Nenhum módulo CorelDRAW no catálogo');
   const nome = marca.id + '-coreldraw-scripts-' + marca.versao + '.zip';

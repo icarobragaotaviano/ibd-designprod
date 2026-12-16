@@ -3,7 +3,7 @@ Attribute VB_Name = "IBD_CriarPecaPadrao"
 ' @ibd-titulo Criar peça gráfica padrão
 ' @ibd-descricao Cria documento, página ou molde vetorial nas peças mais comuns (cartão 90×50, panfletos 140×100, 140×200, 100×150, A4, A5, tags, etiquetas e outras).
 ' @ibd-app coreldraw
-' @ibd-versao 2.0.0
+' @ibd-versao 3.0.0
 ' @ibd-tags peca, cartao, panfleto, folder, etiqueta, pagina, documento, coreldraw
 
 Option Explicit
@@ -29,7 +29,26 @@ Public Function ObterListaPecas() As Variant
 End Function
 
 Public Sub CriarPecaPadrao()
-    Debug.Print ExecutarCriarPeca("Cartao de visita BR", 90, 50, "H", "D", 3, 3)
+    On Error GoTo Falha
+    Dim nome As String, w As Double, h As Double, margem As Double, sangria As Double
+    Dim modo As String, sentido As String, resultado As String
+    If Not SelecionarFormato(ObterListaPecas(), nome, w, h) Then Exit Sub
+    modo = "Documento novo"
+    If Documents.Count > 0 Then
+        If Not Escolher(nome & " - Onde criar?", "Documento novo|Pagina nova|Redimensionar pagina atual|Molde na pagina atual", modo) Then Exit Sub
+    End If
+    If Not Escolher(nome & " (" & w & " x " & h & " mm) - Orientacao", "Original|Horizontal|Vertical", sentido) Then Exit Sub
+    Do
+        If Not PedirNumero("Margem interna em mm (0 = sem guias)", margem, 3, 0, 22500) Then Exit Sub
+        If 2 * margem < w And 2 * margem < h Then Exit Do
+        MsgBox "A margem precisa ser menor que a metade do menor lado.", vbExclamation, "IBD"
+    Loop
+    If Not PedirNumero("Sangria em mm (0 = sem guias)", sangria, 3, 0, 1000) Then Exit Sub
+    resultado = ExecutarCriarPeca(nome, w, h, Left$(sentido, 1), Left$(modo, 1), margem, sangria)
+    If Left$(resultado, 4) = "ERRO" Then MsgBox resultado, vbExclamation, "IBD"
+    Exit Sub
+Falha:
+    MsgBox Err.Description, vbExclamation, "IBD - Peca"
 End Sub
 
 Public Function ExecutarCriarPeca( _
@@ -82,7 +101,8 @@ Public Function ExecutarCriarPeca( _
         xMax = xMin + w
         yMax = yMin + h
         Set lyrMolde = pg.ActiveLayer
-        If lyrMolde Is Nothing Or Not lyrMolde.Editable Then Set lyrMolde = pg.Layers(1)
+        If lyrMolde Is Nothing Then Err.Raise 5, , "Escolha uma camada."
+        If Not lyrMolde.Editable Then Err.Raise 5, , "Desbloqueie a camada ativa."
         Set ret = lyrMolde.CreateRectangle2(xMin, yMin, w, h)
         ret.Name = nomeFormato & " " & Format$(w, "0") & "x" & Format$(h, "0") & "mm"
         ret.Fill.ApplyNoFill
@@ -139,7 +159,7 @@ Public Function ExecutarCriarPeca( _
         doc.EndCommandGroup
         grupoIniciado = False
     End If
-    doc.Unit = cdrMillimeter
+    If modo <> "D" Then doc.Unit = origUnit
     On Error Resume Next
     If modo <> "M" Then ActiveWindow.ActiveView.ToFitPage
     On Error GoTo 0
@@ -150,7 +170,104 @@ ErrHandler:
     Dim desc As String
     desc = Err.Description
     On Error Resume Next
+    If Not lyrGuias Is Nothing Then lyrGuias.Editable = editAntes
     If grupoIniciado Then doc.EndCommandGroup
     If Not doc Is Nothing And modo <> "D" Then doc.Unit = origUnit
     ExecutarCriarPeca = "ERRO: Erro ao criar peca padrao: " & desc
+End Function
+
+Private Function SelecionarFormato(ByVal lista As Variant, ByRef nome As String, ByRef w As Double, ByRef h As Double) As Boolean
+    Const limite As Long = 10
+    Dim i As Long, inicio As Long, total As Long, indice As Long, itens As Variant
+    Dim menu As String, filtro As String, resposta As String
+    Do
+        total = 0
+        menu = "Digite o numero ou busque pelo nome. Medidas em mm." & vbCrLf
+        For i = 0 To UBound(lista)
+            itens = Split(lista(i), "|")
+            If InStr(1, itens(0), filtro, vbTextCompare) > 0 Or filtro = "" Then
+                If total >= inicio And total < inicio + limite Then
+                    menu = menu & (i + 1) & ". " & itens(0) & "  (" & itens(1) & " x " & itens(2) & ")" & vbCrLf
+                End If
+                total = total + 1
+            End If
+        Next i
+        If total = 0 Then
+            MsgBox "Nenhum formato encontrado. Tente outra busca.", vbInformation, "IBD"
+            filtro = ""
+        Else
+            menu = menu & vbCrLf & "0 - Personalizado     * - Todos"
+            If inicio + limite < total Then menu = menu & "     + Avancar"
+            If inicio > 0 Then menu = menu & "     - Voltar"
+            resposta = Trim$(InputBox(menu, "IBD - Formatos (" & total & ")"))
+            Select Case resposta
+                Case "": Exit Function
+                Case "+"
+                    If inicio + limite < total Then inicio = inicio + limite
+                Case "-"
+                    If inicio >= limite Then inicio = inicio - limite
+                Case "*"
+                    inicio = 0: filtro = ""
+                Case "0"
+                    If Not PedirNumero("Largura em mm", w, 90, 0.01, 45000) Then Exit Function
+                    If Not PedirNumero("Altura em mm", h, 50, 0.01, 45000) Then Exit Function
+                    nome = "Personalizado"
+                    SelecionarFormato = True
+                    Exit Function
+                Case Else
+                    If resposta Like "*[!0-9]*" Then
+                        filtro = resposta: inicio = 0
+                    ElseIf Len(resposta) <= 3 Then
+                        indice = CLng(resposta) - 1
+                        If indice >= 0 And indice <= UBound(lista) Then
+                            itens = Split(lista(indice), "|")
+                            nome = itens(0): w = CDbl(itens(1)): h = CDbl(itens(2))
+                            SelecionarFormato = True
+                            Exit Function
+                        End If
+                        MsgBox "Numero fora da lista.", vbExclamation, "IBD"
+                    End If
+            End Select
+        End If
+    Loop
+End Function
+
+Private Function PedirNumero(ByVal pergunta As String, ByRef valor As Double, ByVal inicial As Double, _
+    ByVal minimo As Double, ByVal maximo As Double, Optional ByVal inteiro As Boolean = False) As Boolean
+    Dim entrada As String, sep As String
+    sep = Mid$(CStr(1.5), 2, 1)
+    entrada = CStr(inicial)
+    Do
+        entrada = Trim$(InputBox(pergunta, "IBD", entrada))
+        If entrada = "" Then Exit Function
+        entrada = Replace(Replace(entrada, ".", sep), ",", sep)
+        If Not entrada Like "*[!0-9.,+-]*" And IsNumeric(entrada) Then
+            valor = CDbl(entrada)
+            If valor >= minimo And valor <= maximo And (Not inteiro Or Fix(valor) = valor) Then
+                PedirNumero = True
+                Exit Function
+            End If
+        End If
+        MsgBox "Digite um numero " & IIf(inteiro, "inteiro ", "") & "entre " & minimo & " e " & maximo & ".", vbExclamation, "IBD"
+    Loop
+End Function
+
+Private Function Escolher(ByVal pergunta As String, ByVal opcoes As String, ByRef valor As String) As Boolean
+    Dim itens As Variant, i As Long, menu As String, entrada As String
+    itens = Split(opcoes, "|")
+    For i = 0 To UBound(itens)
+        menu = menu & vbCrLf & (i + 1) & " - " & itens(i)
+    Next i
+    Do
+        entrada = Trim$(InputBox(pergunta & menu, "IBD", "1"))
+        If entrada = "" Then Exit Function
+        For i = 0 To UBound(itens)
+            If entrada = CStr(i + 1) Or StrComp(entrada, itens(i), vbTextCompare) = 0 Then
+                valor = itens(i)
+                Escolher = True
+                Exit Function
+            End If
+        Next i
+        MsgBox "Escolha um numero da lista.", vbExclamation, "IBD"
+    Loop
 End Function

@@ -3,7 +3,7 @@ Attribute VB_Name = "IBD_ImporLivretos"
 ' @ibd-titulo Livretos
 ' @ibd-descricao Impõe páginas para grampo canoa, incluindo brancos e marcas de dobra.
 ' @ibd-app coreldraw
-' @ibd-versao 1.0.0
+' @ibd-versao 3.0.0
 ' @ibd-tags coreldraw, vba, imposicao livretos
 ' @ibd-doc docs/coreldraw.md
 
@@ -11,10 +11,12 @@ Option Explicit
 
 Public Sub ImporLivretos()
     On Error GoTo Falha
-    If Documents.Count = 0 Then Exit Sub
+    If Documents.Count = 0 Then MsgBox "Abra um documento no CorelDRAW.", vbExclamation, "IBD": Exit Sub
     Dim doc As Document, pg As Page
     Set doc = ActiveDocument
     Set pg = doc.ActivePage
+    Dim folga As Double
+    If Not PedirNumero("Espaco para marcas acima e abaixo em mm (0 = sem marcas)", folga, 6, 0, 100) Then Exit Sub
     Dim saida As Document, folha As Page, p As Page, anterior As cdrUnit
     Dim w As Double, h As Double, i As Long, n As Long, j As Long
     anterior = doc.Unit
@@ -33,21 +35,21 @@ Public Sub ImporLivretos()
     For i = 0 To n \ 2 - 1
         If i = 0 Then Set folha = saida.ActivePage Else Set folha = saida.AddPages(1)
         folha.Activate
-        folha.SetSize 2 * w, h + 12
+        folha.SetSize 2 * w, h + 2 * folga
         If i Mod 2 = 0 Then
             esq = n - i: dirPg = i + 1
         Else
             esq = i + 1: dirPg = n - i
         End If
-        Posicionar doc, esq, saida, folha, folha.LeftX, folha.BottomY + 6
-        Posicionar doc, dirPg, saida, folha, folha.CenterX, folha.BottomY + 6
+        Posicionar doc, esq, saida, folha, folha.LeftX, folha.BottomY + folga
+        Posicionar doc, dirPg, saida, folha, folha.CenterX, folha.BottomY + folga
         saida.Activate
         folha.Activate
-        Linha folha.ActiveLayer, folha.CenterX, folha.TopY, folha.CenterX, folha.TopY - 5
-        Linha folha.ActiveLayer, folha.CenterX, folha.BottomY, folha.CenterX, folha.BottomY + 5
+        If folga > 0 Then Linha folha.ActiveLayer, folha.CenterX, folha.TopY, folha.CenterX, folha.TopY - folga * 0.8
+        If folga > 0 Then Linha folha.ActiveLayer, folha.CenterX, folha.BottomY, folha.CenterX, folha.BottomY + folga * 0.8
     Next i
 Restaurar:
-    If Err.Number <> 0 Then Debug.Print Err.Description
+    If Err.Number <> 0 Then MsgBox Err.Description, vbExclamation, "IBD"
     On Error Resume Next
     doc.Activate
     pg.Activate
@@ -55,7 +57,7 @@ Restaurar:
     If Not saida Is Nothing Then saida.Activate
     Exit Sub
 Falha:
-    Debug.Print "ImporLivretos: " & Err.Description
+    MsgBox "ImporLivretos: " & Err.Description, vbExclamation, "IBD"
 End Sub
 
 Private Sub Posicionar(ByVal origem As Document, ByVal indice As Long, ByVal saida As Document, ByVal destino As Page, ByVal x As Double, ByVal y As Double)
@@ -85,3 +87,23 @@ Private Sub Linha(ByVal camada As Layer, ByVal x As Double, ByVal y As Double, B
     Set s = camada.CreateLineSegment(x, y, xf, yf)
     s.Outline.SetProperties Width:=0.08, Color:=CreateCMYKColor(0, 0, 0, 100)
 End Sub
+
+Private Function PedirNumero(ByVal pergunta As String, ByRef valor As Double, ByVal inicial As Double, _
+    ByVal minimo As Double, ByVal maximo As Double, Optional ByVal inteiro As Boolean = False) As Boolean
+    Dim entrada As String, sep As String
+    sep = Mid$(CStr(1.5), 2, 1)
+    entrada = CStr(inicial)
+    Do
+        entrada = Trim$(InputBox(pergunta, "IBD", entrada))
+        If entrada = "" Then Exit Function
+        entrada = Replace(Replace(entrada, ".", sep), ",", sep)
+        If Not entrada Like "*[!0-9.,+-]*" And IsNumeric(entrada) Then
+            valor = CDbl(entrada)
+            If valor >= minimo And valor <= maximo And (Not inteiro Or Fix(valor) = valor) Then
+                PedirNumero = True
+                Exit Function
+            End If
+        End If
+        MsgBox "Digite um numero " & IIf(inteiro, "inteiro ", "") & "entre " & minimo & " e " & maximo & ".", vbExclamation, "IBD"
+    Loop
+End Function

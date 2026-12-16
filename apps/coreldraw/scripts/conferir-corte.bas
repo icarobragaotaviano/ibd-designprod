@@ -3,7 +3,7 @@ Attribute VB_Name = "IBD_ConferirCorte"
 ' @ibd-titulo Conferir corte
 ' @ibd-descricao Relata curvas abertas, possíveis duplicatas e dimensões menores que a fresa.
 ' @ibd-app coreldraw
-' @ibd-versao 1.0.0
+' @ibd-versao 3.0.0
 ' @ibd-tags coreldraw, vba, conferir corte
 ' @ibd-doc docs/coreldraw.md
 
@@ -11,19 +11,20 @@ Option Explicit
 
 Public Sub ConferirCorte()
     On Error GoTo Falha
-    If Documents.Count = 0 Then Exit Sub
+    If Documents.Count = 0 Then MsgBox "Abra um documento no CorelDRAW.", vbExclamation, "IBD": Exit Sub
     Dim doc As Document, pg As Page
     Set doc = ActiveDocument
     Set pg = doc.ActivePage
+    If ActiveSelectionRange.Count = 0 Then Err.Raise 5, , "Selecione a arte primeiro."
+    Dim fresa As Double
+    If Not PedirNumero("Diametro da fresa em mm (0 para plotter)", fresa, 3, 0, 10000) Then Exit Sub
     Dim anterior As cdrUnit, iniciou As Boolean
     anterior = doc.Unit
     doc.BeginCommandGroup "ConferirCorte"
     iniciou = True
     doc.Unit = cdrMillimeter
-    Const fresa As Double = 3
     Dim vistos As Object, relatorio As Object, chave As String, s As Shape, caminho As SubPath
     Dim i As Long, pasta As String
-    If ActiveSelectionRange.Count = 0 Then GoTo Fim
     pasta = NovaPasta(doc)
     Set relatorio = CreateObject("Scripting.FileSystemObject").CreateTextFile(pasta & "corte.txt", False, True)
     Set vistos = CreateObject("Scripting.Dictionary")
@@ -46,6 +47,7 @@ Public Sub ConferirCorte()
     Next s
     relatorio.WriteLine "Objetos examinados: " & i
     relatorio.Close
+    MsgBox "Relatorio salvo em " & pasta & "corte.txt", vbInformation, "IBD"
 Fim:
     On Error Resume Next
     If iniciou Then
@@ -54,7 +56,7 @@ Fim:
     End If
     Exit Sub
 Falha:
-    Debug.Print "ConferirCorte: " & Err.Description
+    MsgBox "ConferirCorte: " & Err.Description, vbExclamation, "IBD"
     Resume Fim
 End Sub
 
@@ -70,5 +72,24 @@ Private Function NovaPasta(ByVal doc As Document) As String
     Loop
     fs.CreateFolder pasta
     NovaPasta = pasta & "\"
-    Debug.Print pasta
+End Function
+
+Private Function PedirNumero(ByVal pergunta As String, ByRef valor As Double, ByVal inicial As Double, _
+    ByVal minimo As Double, ByVal maximo As Double, Optional ByVal inteiro As Boolean = False) As Boolean
+    Dim entrada As String, sep As String
+    sep = Mid$(CStr(1.5), 2, 1)
+    entrada = CStr(inicial)
+    Do
+        entrada = Trim$(InputBox(pergunta, "IBD", entrada))
+        If entrada = "" Then Exit Function
+        entrada = Replace(Replace(entrada, ".", sep), ",", sep)
+        If Not entrada Like "*[!0-9.,+-]*" And IsNumeric(entrada) Then
+            valor = CDbl(entrada)
+            If valor >= minimo And valor <= maximo And (Not inteiro Or Fix(valor) = valor) Then
+                PedirNumero = True
+                Exit Function
+            End If
+        End If
+        MsgBox "Digite um numero " & IIf(inteiro, "inteiro ", "") & "entre " & minimo & " e " & maximo & ".", vbExclamation, "IBD"
+    Loop
 End Function

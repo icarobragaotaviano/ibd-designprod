@@ -3,7 +3,7 @@ Attribute VB_Name = "IBD_AuditarArte"
 ' @ibd-titulo Auditar arte
 ' @ibd-descricao Lista RGB, cobertura de tinta, sobreimpressão, textos, filetes e resolução por página.
 ' @ibd-app coreldraw
-' @ibd-versao 1.0.0
+' @ibd-versao 3.0.0
 ' @ibd-tags coreldraw, vba, auditar arte
 ' @ibd-doc docs/coreldraw.md
 
@@ -11,14 +11,18 @@ Option Explicit
 Private ocorrencias As Collection
 Public Sub AuditarArte()
     On Error GoTo Falha
-    If Documents.Count = 0 Then Exit Sub
+    If Documents.Count = 0 Then MsgBox "Abra um documento no CorelDRAW.", vbExclamation, "IBD": Exit Sub
     Dim doc As Document, pg As Page
     Set doc = ActiveDocument
     Set pg = doc.ActivePage
+    Dim limiteTinta As Double
+    If Not PedirNumero("Cobertura maxima de tinta CMYK em %", limiteTinta, 300, 1, 400) Then Exit Sub
+    Dim resolucao As Double
+    If Not PedirNumero("Resolucao minima das imagens em ppi", resolucao, 300, 1, 10000) Then Exit Sub
     Dim pasta As String, p As Page, registro As Variant, relatorio As Object
     Set ocorrencias = New Collection
     For Each p In doc.Pages
-        Examinar p.Shapes, p.Index, 300, 300
+        Examinar p.Shapes, p.Index, limiteTinta, resolucao
     Next p
     pasta = NovaPasta(doc)
     Set relatorio = CreateObject("Scripting.FileSystemObject").CreateTextFile(pasta & "auditoria.txt", False, True)
@@ -28,9 +32,10 @@ Public Sub AuditarArte()
     Next registro
     relatorio.Close
     Set ocorrencias = Nothing
+    MsgBox "Resultado salvo em " & pasta, vbInformation, "IBD"
     Exit Sub
 Falha:
-    Debug.Print "AuditarArte: " & Err.Description
+    MsgBox "AuditarArte: " & Err.Description, vbExclamation, "IBD"
 End Sub
 
 Private Sub Avisar(ByVal s As Shape, ByVal pg As Long, ByVal motivo As String)
@@ -109,5 +114,24 @@ Private Function NovaPasta(ByVal doc As Document) As String
     Loop
     fs.CreateFolder pasta
     NovaPasta = pasta & "\"
-    Debug.Print pasta
+End Function
+
+Private Function PedirNumero(ByVal pergunta As String, ByRef valor As Double, ByVal inicial As Double, _
+    ByVal minimo As Double, ByVal maximo As Double, Optional ByVal inteiro As Boolean = False) As Boolean
+    Dim entrada As String, sep As String
+    sep = Mid$(CStr(1.5), 2, 1)
+    entrada = CStr(inicial)
+    Do
+        entrada = Trim$(InputBox(pergunta, "IBD", entrada))
+        If entrada = "" Then Exit Function
+        entrada = Replace(Replace(entrada, ".", sep), ",", sep)
+        If Not entrada Like "*[!0-9.,+-]*" And IsNumeric(entrada) Then
+            valor = CDbl(entrada)
+            If valor >= minimo And valor <= maximo And (Not inteiro Or Fix(valor) = valor) Then
+                PedirNumero = True
+                Exit Function
+            End If
+        End If
+        MsgBox "Digite um numero " & IIf(inteiro, "inteiro ", "") & "entre " & minimo & " e " & maximo & ".", vbExclamation, "IBD"
+    Loop
 End Function

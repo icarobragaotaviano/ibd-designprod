@@ -13,7 +13,7 @@ Três rotinas de produção gráfica implementadas para **Adobe Illustrator** (`
 | Plataforma | Arquivo | Onde instalar / executar |
 | --- | --- | --- |
 | **Adobe Illustrator** | `.jsx` | *Arquivo > Scripts > Outro Script...* (ou via `npm run install:dev`) |
-| **CorelDRAW** | `.bas` | Abra o editor VBA (`Alt + F11`), selecione **GlobalMacros**, clique com o botão direito > *Importar Arquivo...* e execute pela janela *Scripts / Macros* |
+| **CorelDRAW** | `.bas` | Abra o editor VBA (`Alt + F11`), selecione o projeto **IBD**, clique com o botão direito > *Importar Arquivo...* e execute pela janela *Scripts / Macros* |
 | **Affinity (3.3+)** | `.js` | *Janela > Scripts* (Scripting Studio Beta). Em documentos com pranchetas, selecione a prancheta antes de rodar guias |
 | **TraceDraw** | `.js` / `.bas` | Painel **Scripts** (ajuste as constantes no topo do `.js` e clique em **Run**) ou importe os `.bas` no **Macro Manager** |
 
@@ -36,9 +36,9 @@ Três rotinas de produção gráfica implementadas para **Adobe Illustrator** (`
   - `deslocamento-expandir-contorno.jsx` aplica `Adobe Offset Path` à cópia. A saída expandida usa `expandStyle` e a unificação opcional usa o comando **Unir** do Pathfinder. A saída editável mantém o texto da cópia editável. Na saída expandida, o script converte a cópia em curvas.
 
 - **CorelDRAW (VBA `.bas`):**
-  - Salvos como módulos `.bas` em texto puro (`Attribute VB_Name`) prontos para importar em `GlobalMacros.gms` ou no **Macro Manager** do TraceDraw.
+  - Salvos como módulos `.bas` em texto puro (`Attribute VB_Name`) prontos para importar em `IBD.gms` ou no **Macro Manager** do TraceDraw.
   - `margem-seguranca-guias.bas` usa os limites reais da página (`pg.LeftX`, `pg.RightX`, `pg.BottomY`, `pg.TopY`) com `Layer.CreateGuide(x1, y1, x2, y2)` (assinatura oficial de 4 coordenadas), preservando `doc.Unit` e encapsulando tudo em um único *Undo* (`BeginCommandGroup`).
-  - `deslocamento-expandir-contorno.bas` usa `Shape.CreateContour`, `Effect.Separate`, unificação opcional por `Weld` e `Outline.SetProperties` temporariamente em `cdrPoint` para consistência de espessura em pontos.
+  - `deslocamento-expandir-contorno.bas` usa `Shape.CreateContour`, `Effect.Separate`, unificação opcional por `Weld` e `Outline.SetProperties` com espessura convertida de pontos para milímetros.
 
 - **Affinity (JavaScript — API Beta 3.3+):**
   - `margem-seguranca-guias.js` e `texto-dimensoes-objeto.js` usam `Dialog`, `DocumentCommand.createAddGuide`, `CompoundCommandBuilder`, `StoryBuilder` e `ArtTextNodeDefinition.createFromStoryBuilder`. Em documentos com pranchetas, as guias pertencem à prancheta em foco (limitação documentada da API do Affinity).

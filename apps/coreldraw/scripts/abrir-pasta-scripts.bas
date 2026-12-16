@@ -3,7 +3,7 @@ Attribute VB_Name = "IBD_AbrirPastaScripts"
 ' @ibd-titulo Abrir pasta de macros
 ' @ibd-descricao Abre a pasta GMS do perfil do CorelDRAW no Explorer.
 ' @ibd-app coreldraw
-' @ibd-versao 1.0.0
+' @ibd-versao 3.0.0
 ' @ibd-tags coreldraw, vba, abrir pasta scripts
 ' @ibd-doc docs/coreldraw.md
 
@@ -18,5 +18,5 @@ Public Sub AbrirPastaScripts()
     CreateObject("Shell.Application").Open pasta
     Exit Sub
 Falha:
-    Debug.Print "AbrirPastaScripts: " & Err.Description
+    MsgBox "AbrirPastaScripts: " & Err.Description, vbExclamation, "IBD"
 End Sub

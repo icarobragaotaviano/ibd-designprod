@@ -3,7 +3,7 @@ Attribute VB_Name = "IBD_ExportarCorte"
 ' @ibd-titulo Exportar corte
 ' @ibd-descricao Exporta a seleção de curvas fechadas em SVG ou DXF.
 ' @ibd-app coreldraw
-' @ibd-versao 1.0.0
+' @ibd-versao 3.0.0
 ' @ibd-tags coreldraw, vba, exportar corte
 ' @ibd-doc docs/coreldraw.md
 
@@ -11,11 +11,12 @@ Option Explicit
 
 Public Sub ExportarCorte()
     On Error GoTo Falha
-    If Documents.Count = 0 Then Exit Sub
+    If Documents.Count = 0 Then MsgBox "Abra um documento no CorelDRAW.", vbExclamation, "IBD": Exit Sub
     Dim doc As Document, pg As Page
     Set doc = ActiveDocument
     Set pg = doc.ActivePage
-    Const formato As String = "svg"
+    Dim formato As String
+    If Not Escolher("Formato de corte", "svg|dxf", formato) Then Exit Sub
     Dim pasta As String
     Validar ActiveSelectionRange
     pasta = NovaPasta(doc)
@@ -24,9 +25,10 @@ Public Sub ExportarCorte()
         Case "dxf": doc.Export pasta & "corte.dxf", cdrDXF, cdrSelection
         Case Else: Err.Raise 5, , "Formato desconhecido."
     End Select
+    MsgBox "Corte salvo em " & pasta, vbInformation, "IBD"
     Exit Sub
 Falha:
-    Debug.Print "ExportarCorte: " & Err.Description
+    MsgBox "ExportarCorte: " & Err.Description, vbExclamation, "IBD"
 End Sub
 
 Private Sub Validar(ByVal itens As ShapeRange)
@@ -51,5 +53,24 @@ Private Function NovaPasta(ByVal doc As Document) As String
     Loop
     fs.CreateFolder pasta
     NovaPasta = pasta & "\"
-    Debug.Print pasta
+End Function
+
+Private Function Escolher(ByVal pergunta As String, ByVal opcoes As String, ByRef valor As String) As Boolean
+    Dim itens As Variant, i As Long, menu As String, entrada As String
+    itens = Split(opcoes, "|")
+    For i = 0 To UBound(itens)
+        menu = menu & vbCrLf & (i + 1) & " - " & itens(i)
+    Next i
+    Do
+        entrada = Trim$(InputBox(pergunta & menu, "IBD", "1"))
+        If entrada = "" Then Exit Function
+        For i = 0 To UBound(itens)
+            If entrada = CStr(i + 1) Or StrComp(entrada, itens(i), vbTextCompare) = 0 Then
+                valor = itens(i)
+                Escolher = True
+                Exit Function
+            End If
+        Next i
+        MsgBox "Escolha um numero da lista.", vbExclamation, "IBD"
+    Loop
 End Function

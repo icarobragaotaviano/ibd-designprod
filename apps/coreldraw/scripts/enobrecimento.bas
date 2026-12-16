@@ -3,7 +3,7 @@ Attribute VB_Name = "IBD_Enobrecimento"
 ' @ibd-titulo Verniz e hot stamping
 ' @ibd-descricao Gera máscara em tinta especial, PDF da arte, prova e máscara K100.
 ' @ibd-app coreldraw
-' @ibd-versao 1.0.0
+' @ibd-versao 3.0.0
 ' @ibd-tags coreldraw, vba, enobrecimento
 ' @ibd-doc docs/coreldraw.md
 
@@ -11,16 +11,22 @@ Option Explicit
 
 Public Sub Enobrecimento()
     On Error GoTo Falha
-    If Documents.Count = 0 Then Exit Sub
+    If Documents.Count = 0 Then MsgBox "Abra um documento no CorelDRAW.", vbExclamation, "IBD": Exit Sub
     Dim doc As Document, pg As Page
     Set doc = ActiveDocument
     Set pg = doc.ActivePage
+    If ActiveSelectionRange.Count = 0 Then Err.Raise 5, , "Selecione a arte primeiro."
+    Dim nome As String
+    If Not Escolher("Escolha a amostra de tinta especial", "Verniz|Hot Stamping|Outra", nome) Then Exit Sub
+    If nome = "Outra" Then
+        nome = Trim$(InputBox("Nome do objeto com preenchimento especial", "IBD"))
+        If nome = "" Then Exit Sub
+    End If
     Dim anterior As cdrUnit, iniciou As Boolean
     anterior = doc.Unit
     doc.BeginCommandGroup "Enobrecimento"
     iniciou = True
     doc.Unit = cdrMillimeter
-    Const nome As String = "Verniz"
     Dim tinta As Color, camada As Layer, arte As ShapeRange, s As Shape, copia As Shape
     Dim pasta As String, prova As Document, mascara As Layer, alvo As Shape, p As Page
     Set arte = ActiveSelectionRange
@@ -55,13 +61,14 @@ Public Sub Enobrecimento()
     prova.Dirty = False
     prova.Close
     doc.Activate
+    MsgBox "Arquivos salvos em " & pasta, vbInformation, "IBD"
 Fim:
     On Error Resume Next
     If Not doc Is Nothing Then doc.Unit = anterior
     If iniciou Then doc.EndCommandGroup
     Exit Sub
 Falha:
-    Debug.Print "Enobrecimento: " & Err.Description
+    MsgBox "Enobrecimento: " & Err.Description, vbExclamation, "IBD"
     Resume Fim
 End Sub
 
@@ -78,7 +85,7 @@ End Sub
 Private Function TintaEspecial(ByVal pagina As Page, ByVal nome As String) As Color
     Dim s As Shape
     For Each s In pagina.Shapes
-        If s.Name = nome And s.CanHaveFill Then
+        If StrComp(s.Name, nome, vbTextCompare) = 0 And s.CanHaveFill Then
             If s.Fill.Type = cdrUniformFill Then
                 If s.Fill.UniformColor.Type = cdrColorSpot Then
                     Set TintaEspecial = s.Fill.UniformColor
@@ -101,5 +108,24 @@ Private Function NovaPasta(ByVal doc As Document) As String
     Loop
     fs.CreateFolder pasta
     NovaPasta = pasta & "\"
-    Debug.Print pasta
+End Function
+
+Private Function Escolher(ByVal pergunta As String, ByVal opcoes As String, ByRef valor As String) As Boolean
+    Dim itens As Variant, i As Long, menu As String, entrada As String
+    itens = Split(opcoes, "|")
+    For i = 0 To UBound(itens)
+        menu = menu & vbCrLf & (i + 1) & " - " & itens(i)
+    Next i
+    Do
+        entrada = Trim$(InputBox(pergunta & menu, "IBD", "1"))
+        If entrada = "" Then Exit Function
+        For i = 0 To UBound(itens)
+            If entrada = CStr(i + 1) Or StrComp(entrada, itens(i), vbTextCompare) = 0 Then
+                valor = itens(i)
+                Escolher = True
+                Exit Function
+            End If
+        Next i
+        MsgBox "Escolha um numero da lista.", vbExclamation, "IBD"
+    Loop
 End Function

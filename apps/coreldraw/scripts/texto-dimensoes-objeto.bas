@@ -3,14 +3,27 @@ Attribute VB_Name = "IBD_TextoDimensoesObjeto"
 ' @ibd-titulo Cotar dimensões da seleção em texto
 ' @ibd-descricao Mede a caixa delimitadora da seleção na unidade escolhida (mm, cm, m, px, in ou pt) e cria texto artístico L × A na camada 01_TEXTOS.
 ' @ibd-app coreldraw
-' @ibd-versao 2.0.0
+' @ibd-versao 3.0.0
 ' @ibd-tags dimensoes, medida, texto, cota, coreldraw
 ' @ibd-doc docs/ferramentas-vetor.md
 
 Option Explicit
 
 Public Sub CriarTextoDimensoesObjeto()
-    Debug.Print ExecutarTextoDimensoes("mm", 2, "abaixo", 12, True, "01_TEXTOS")
+    On Error GoTo Falha
+    If Documents.Count = 0 Then MsgBox "Abra um documento no CorelDRAW.", vbExclamation, "IBD": Exit Sub
+    If ActiveSelectionRange.Count = 0 Then Err.Raise 5, , "Selecione a arte para medir."
+    Dim unidade As String, posicao As String, casas As Double, tamanho As Double, tracado As Boolean, resultado As String
+    If Not Escolher("Unidade de medida", "mm|cm|m|px|in|pt", unidade) Then Exit Sub
+    If Not Escolher("Posicao do texto", "abaixo|acima|centro", posicao) Then Exit Sub
+    If Not PedirNumero("Casas decimais", casas, 2, 0, 4, True) Then Exit Sub
+    If Not PedirNumero("Tamanho do texto em pontos", tamanho, 12, 1, 1000) Then Exit Sub
+    If Not PedirSimNao("Incluir a espessura do contorno na medida?", tracado) Then Exit Sub
+    resultado = ExecutarTextoDimensoes(unidade, CLng(casas), posicao, CSng(tamanho), tracado, "01_TEXTOS")
+    If Left$(resultado, 4) = "ERRO" Then MsgBox resultado, vbExclamation, "IBD"
+    Exit Sub
+Falha:
+    MsgBox Err.Description, vbExclamation, "IBD - Dimensoes"
 End Sub
 
 Public Function ExecutarTextoDimensoes( _
@@ -36,13 +49,13 @@ Public Function ExecutarTextoDimensoes( _
     Dim gapMm As Double
     Dim grupoIniciado As Boolean
 
-    If ActiveDocument Is Nothing Then
+    If Documents.Count = 0 Then
         ExecutarTextoDimensoes = "ERRO: Abra um documento antes de executar."
         Exit Function
     End If
 
     Set doc = ActiveDocument
-    If doc.SelectionRange.Count = 0 Then
+    If ActiveSelectionRange.Count = 0 Then
         ExecutarTextoDimensoes = "ERRO: Selecione pelo menos um objeto para medir."
         Exit Function
     End If
@@ -65,7 +78,7 @@ Public Function ExecutarTextoDimensoes( _
     doc.BeginCommandGroup "IBD: Texto com dimensoes"
     grupoIniciado = True
 
-    Set selRange = doc.SelectionRange
+    Set selRange = ActiveSelectionRange
     minL = 1E+30: maxT = -1E+30: maxR = -1E+30: minB = 1E+30
 
     For Each s In selRange
@@ -168,4 +181,52 @@ Private Function ObterOuCriarCamada(ByVal pg As Page, ByVal nome As String) As L
         End If
     Next lyr
     Set ObterOuCriarCamada = pg.CreateLayer(nome)
+End Function
+
+Private Function PedirNumero(ByVal pergunta As String, ByRef valor As Double, ByVal inicial As Double, _
+    ByVal minimo As Double, ByVal maximo As Double, Optional ByVal inteiro As Boolean = False) As Boolean
+    Dim entrada As String, sep As String
+    sep = Mid$(CStr(1.5), 2, 1)
+    entrada = CStr(inicial)
+    Do
+        entrada = Trim$(InputBox(pergunta, "IBD", entrada))
+        If entrada = "" Then Exit Function
+        entrada = Replace(Replace(entrada, ".", sep), ",", sep)
+        If Not entrada Like "*[!0-9.,+-]*" And IsNumeric(entrada) Then
+            valor = CDbl(entrada)
+            If valor >= minimo And valor <= maximo And (Not inteiro Or Fix(valor) = valor) Then
+                PedirNumero = True
+                Exit Function
+            End If
+        End If
+        MsgBox "Digite um numero " & IIf(inteiro, "inteiro ", "") & "entre " & minimo & " e " & maximo & ".", vbExclamation, "IBD"
+    Loop
+End Function
+
+Private Function Escolher(ByVal pergunta As String, ByVal opcoes As String, ByRef valor As String) As Boolean
+    Dim itens As Variant, i As Long, menu As String, entrada As String
+    itens = Split(opcoes, "|")
+    For i = 0 To UBound(itens)
+        menu = menu & vbCrLf & (i + 1) & " - " & itens(i)
+    Next i
+    Do
+        entrada = Trim$(InputBox(pergunta & menu, "IBD", "1"))
+        If entrada = "" Then Exit Function
+        For i = 0 To UBound(itens)
+            If entrada = CStr(i + 1) Or StrComp(entrada, itens(i), vbTextCompare) = 0 Then
+                valor = itens(i)
+                Escolher = True
+                Exit Function
+            End If
+        Next i
+        MsgBox "Escolha um numero da lista.", vbExclamation, "IBD"
+    Loop
+End Function
+
+Private Function PedirSimNao(ByVal pergunta As String, ByRef valor As Boolean) As Boolean
+    Dim resposta As Long
+    resposta = MsgBox(pergunta, vbYesNoCancel + vbQuestion, "IBD")
+    If resposta = vbCancel Then Exit Function
+    valor = (resposta = vbYes)
+    PedirSimNao = True
 End Function

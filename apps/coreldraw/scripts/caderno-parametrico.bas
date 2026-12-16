@@ -3,7 +3,7 @@ Attribute VB_Name = "IBD_GerarCaderno"
 ' @ibd-titulo Caderno paramétrico
 ' @ibd-descricao Monta capa e miolo A5 numerado com pauta, grade, pontos ou páginas livres.
 ' @ibd-app coreldraw
-' @ibd-versao 1.0.0
+' @ibd-versao 3.0.0
 ' @ibd-tags coreldraw, vba, caderno parametrico
 ' @ibd-doc docs/coreldraw.md
 
@@ -11,9 +11,17 @@ Option Explicit
 
 Public Sub GerarCaderno()
     On Error GoTo Falha
-    Const paginas As Long = 16, passo As Double = 7, tipo As String = "pauta"
+    Dim paginas As Double
+    If Not PedirNumero("Quantidade de paginas do miolo", paginas, 16, 1, 500, True) Then Exit Sub
+    Dim tipo As String
+    If Not Escolher("Tipo do miolo", "pauta|grade|pontos|livre", tipo) Then Exit Sub
+    Dim passo As Double
+    If tipo <> "livre" Then
+        If Not PedirNumero("Espacamento em mm", passo, 7, 2, 100) Then Exit Sub
+    Else
+        passo = 7
+    End If
     Dim camada As Layer, marca As Shape
-    If passo <= 0 Or paginas < 1 Then Exit Sub
 
     Dim doc As Document, pg As Page, i As Long, x As Double, y As Double
     Set doc = Application.CreateDocument
@@ -49,7 +57,7 @@ Public Sub GerarCaderno()
     Next i
     Exit Sub
 Falha:
-    Debug.Print "GerarCaderno: " & Err.Description
+    MsgBox "GerarCaderno: " & Err.Description, vbExclamation, "IBD"
 End Sub
 
 Private Sub Linha(ByVal camada As Layer, ByVal x As Double, ByVal y As Double, ByVal xf As Double, ByVal yf As Double)
@@ -57,3 +65,43 @@ Private Sub Linha(ByVal camada As Layer, ByVal x As Double, ByVal y As Double, B
     Set s = camada.CreateLineSegment(x, y, xf, yf)
     s.Outline.SetProperties Width:=0.08, Color:=CreateCMYKColor(0, 0, 0, 100)
 End Sub
+
+Private Function PedirNumero(ByVal pergunta As String, ByRef valor As Double, ByVal inicial As Double, _
+    ByVal minimo As Double, ByVal maximo As Double, Optional ByVal inteiro As Boolean = False) As Boolean
+    Dim entrada As String, sep As String
+    sep = Mid$(CStr(1.5), 2, 1)
+    entrada = CStr(inicial)
+    Do
+        entrada = Trim$(InputBox(pergunta, "IBD", entrada))
+        If entrada = "" Then Exit Function
+        entrada = Replace(Replace(entrada, ".", sep), ",", sep)
+        If Not entrada Like "*[!0-9.,+-]*" And IsNumeric(entrada) Then
+            valor = CDbl(entrada)
+            If valor >= minimo And valor <= maximo And (Not inteiro Or Fix(valor) = valor) Then
+                PedirNumero = True
+                Exit Function
+            End If
+        End If
+        MsgBox "Digite um numero " & IIf(inteiro, "inteiro ", "") & "entre " & minimo & " e " & maximo & ".", vbExclamation, "IBD"
+    Loop
+End Function
+
+Private Function Escolher(ByVal pergunta As String, ByVal opcoes As String, ByRef valor As String) As Boolean
+    Dim itens As Variant, i As Long, menu As String, entrada As String
+    itens = Split(opcoes, "|")
+    For i = 0 To UBound(itens)
+        menu = menu & vbCrLf & (i + 1) & " - " & itens(i)
+    Next i
+    Do
+        entrada = Trim$(InputBox(pergunta & menu, "IBD", "1"))
+        If entrada = "" Then Exit Function
+        For i = 0 To UBound(itens)
+            If entrada = CStr(i + 1) Or StrComp(entrada, itens(i), vbTextCompare) = 0 Then
+                valor = itens(i)
+                Escolher = True
+                Exit Function
+            End If
+        Next i
+        MsgBox "Escolha um numero da lista.", vbExclamation, "IBD"
+    Loop
+End Function

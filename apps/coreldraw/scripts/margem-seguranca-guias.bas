@@ -3,27 +3,45 @@ Attribute VB_Name = "IBD_MargemSegurancaGuias"
 ' @ibd-titulo Criar margem de segurança interna (guias)
 ' @ibd-descricao Cria quatro linhas-guia internas (esq., dir., base e topo) com a margem em mm para dentro da página ativa ou de todas as páginas.
 ' @ibd-app coreldraw
-' @ibd-versao 2.0.0
+' @ibd-versao 3.0.1
 ' @ibd-tags guias, margem, seguranca, pagina, coreldraw
 ' @ibd-doc docs/ferramentas-vetor.md
 
 Option Explicit
 
 Public Sub CriarMargemSeguranca()
-    Debug.Print ExecutarMargemSeguranca(5, False)
+    On Error GoTo Falha
+    If Documents.Count = 0 Then MsgBox "Abra um documento no CorelDRAW.", vbExclamation, "IBD": Exit Sub
+    Dim entrada As String, margem As Double, todas As Boolean, resultado As String
+    entrada = "5"
+    Do
+        entrada = Trim$(InputBox("Margem interna em mm. Exemplos: 2,5 ou 1 cm.", "IBD - Margem de seguranca", entrada))
+        If entrada = "" Then Exit Sub
+        margem = ConverterParaMm(entrada)
+        If margem > 0 Then Exit Do
+        MsgBox "Informe uma distancia positiva.", vbExclamation, "IBD"
+    Loop
+    If ActiveDocument.Pages.Count > 1 Then
+        If Not PedirSimNao("Aplicar em todas as paginas? Nao = somente na pagina ativa.", todas) Then Exit Sub
+    End If
+    resultado = ExecutarMargemSeguranca(margem, todas)
+    If Left$(resultado, 4) = "ERRO" Or todas Then MsgBox resultado, vbInformation, "IBD"
+    Exit Sub
+Falha:
+    MsgBox Err.Description, vbExclamation, "IBD - Margem"
 End Sub
 
 Public Function ExecutarMargemSeguranca(ByVal valorMm As Double, ByVal aplicarTodas As Boolean) As String
     Dim doc As Document
     Dim origUnit As cdrUnit
-    Dim pg As Page
+    Dim pg As Page, inicial As Page
     Dim criadas As Long
     Dim ignoradas As Long
     Dim grupoIniciado As Boolean
     Dim chavesMaster As String
     Dim chavePg As String
 
-    If ActiveDocument Is Nothing Then
+    If Documents.Count = 0 Then
         ExecutarMargemSeguranca = "ERRO: Abra um documento antes de executar."
         Exit Function
     End If
@@ -33,6 +51,7 @@ Public Function ExecutarMargemSeguranca(ByVal valorMm As Double, ByVal aplicarTo
     End If
 
     Set doc = ActiveDocument
+    Set inicial = doc.ActivePage
     origUnit = doc.Unit
     chavesMaster = "|"
 
@@ -46,16 +65,16 @@ Public Function ExecutarMargemSeguranca(ByVal valorMm As Double, ByVal aplicarTo
 
     If aplicarTodas Then
         For Each pg In doc.Pages
-            chavePg = CStr(Round(pg.LeftX, 2)) & ";" & CStr(Round(pg.BottomY, 2)) & ";" & _
-                      CStr(Round(pg.RightX, 2)) & ";" & CStr(Round(pg.TopY, 2))
+            pg.Activate
+            chavePg = CStr(pg.LeftX) & ";" & CStr(pg.BottomY) & ";" & CStr(pg.RightX) & ";" & CStr(pg.TopY)
             If pg.GuidesLayer.Master Then
                 If InStr(1, chavesMaster, "|" & chavePg & "|", vbBinaryCompare) > 0 Then
                     criadas = criadas + 1
                     GoTo ProximaPagina
                 End If
-                chavesMaster = chavesMaster & chavePg & "|"
             End If
             If AdicionarGuiasPagina(pg, valorMm) Then
+                If pg.GuidesLayer.Master Then chavesMaster = chavesMaster & chavePg & "|"
                 criadas = criadas + 1
             Else
                 ignoradas = ignoradas + 1
@@ -70,6 +89,7 @@ ProximaPagina:
         End If
     End If
 
+    If aplicarTodas Then inicial.Activate
     doc.EndCommandGroup
     grupoIniciado = False
     doc.Unit = origUnit
@@ -87,6 +107,7 @@ ErrHandler:
     Dim descErro As String
     descErro = Err.Description
     On Error Resume Next
+    If aplicarTodas Then inicial.Activate
     If grupoIniciado Then doc.EndCommandGroup
     doc.Unit = origUnit
     ExecutarMargemSeguranca = "ERRO: Erro ao criar guias de margem: " & descErro
@@ -189,4 +210,12 @@ Private Function LerNumeroSeguro(ByVal s As String) As Double
         Exit Function
     End If
     LerNumeroSeguro = CDbl(norm)
+End Function
+
+Private Function PedirSimNao(ByVal pergunta As String, ByRef valor As Boolean) As Boolean
+    Dim resposta As Long
+    resposta = MsgBox(pergunta, vbYesNoCancel + vbQuestion, "IBD")
+    If resposta = vbCancel Then Exit Function
+    valor = (resposta = vbYes)
+    PedirSimNao = True
 End Function

@@ -434,7 +434,7 @@
           if (/[^\x00-\xff]/.test(texto)) throw new Error('Caractere fora do Latin-1 em ' + r.item.arquivo);
           var dados = new Uint8Array(texto.length);
           for (var j = 0; j < texto.length; j++) dados[j] = texto.charCodeAt(j);
-          return { nome: 'scripts/' + r.item.arquivo.split('/').pop(), dados: dados };
+          return { nome: 'ibd/' + r.item.arquivo.split('/').pop(), dados: dados };
         });
         return {
           nomeArquivo: 'ibd-coreldraw-' + slug + '.zip',

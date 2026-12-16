@@ -223,7 +223,7 @@ async function rodar(t) {
       if (f.app !== 'coreldraw' || !/\.bas$/i.test(f.arquivo)) throw new Error('Selecione apenas macros do CorelDRAW.');
       const texto = standaloneMap.get(f.id).replace(/\r?\n/g, '\r\n').replace(/[–—]/g, '-');
       if (/[^\x00-\xff]/.test(texto)) throw new Error('Caractere fora do Latin-1 em ' + f.arquivo);
-      return { nome: 'scripts/' + path.basename(f.arquivo), dados: Buffer.from(texto, 'latin1') };
+      return { nome: 'ibd/' + path.basename(f.arquivo), dados: Buffer.from(texto, 'latin1') };
     });
     const buf = criarZip(entradas);
     const dest = saida || path.join(dirDist, `custom-coreldraw-${slug}.zip`);

@@ -3,7 +3,7 @@ Attribute VB_Name = "IBD_ImporFrenteVerso"
 ' @ibd-titulo Frente e verso
 ' @ibd-descricao Repete cada par de páginas em grade com virada lateral ou pelo topo.
 ' @ibd-app coreldraw
-' @ibd-versao 1.0.0
+' @ibd-versao 3.0.0
 ' @ibd-tags coreldraw, vba, imposicao frente verso
 ' @ibd-doc docs/coreldraw.md
 
@@ -11,10 +11,16 @@ Option Explicit
 
 Public Sub ImporFrenteVerso()
     On Error GoTo Falha
-    If Documents.Count = 0 Then Exit Sub
+    If Documents.Count = 0 Then MsgBox "Abra um documento no CorelDRAW.", vbExclamation, "IBD": Exit Sub
     Dim doc As Document, pg As Page
     Set doc = ActiveDocument
     Set pg = doc.ActivePage
+    Dim colunas As Double
+    If Not PedirNumero("Colunas por folha", colunas, 2, 1, 100, True) Then Exit Sub
+    Dim linhas As Double
+    If Not PedirNumero("Linhas por folha", linhas, 2, 1, 100, True) Then Exit Sub
+    Dim topo As Boolean
+    If Not PedirSimNao("Virar pelo topo? Nao = virada lateral.", topo) Then Exit Sub
     Dim saida As Document, folha As Page, p As Page, anterior As cdrUnit
     Dim w As Double, h As Double, i As Long, n As Long, j As Long
     anterior = doc.Unit
@@ -28,7 +34,6 @@ Public Sub ImporFrenteVerso()
     Set saida = Application.CreateDocument
     saida.Unit = cdrMillimeter
 
-    Const colunas As Long = 2, linhas As Long = 2, topo As Boolean = False
     Dim col As Long, lin As Long, lado As Long, x As Double, y As Double
     For i = 1 To n Step 2
         For lado = 0 To 1
@@ -52,7 +57,7 @@ Public Sub ImporFrenteVerso()
         Next lado
     Next i
 Restaurar:
-    If Err.Number <> 0 Then Debug.Print Err.Description
+    If Err.Number <> 0 Then MsgBox Err.Description, vbExclamation, "IBD"
     On Error Resume Next
     doc.Activate
     pg.Activate
@@ -60,7 +65,7 @@ Restaurar:
     If Not saida Is Nothing Then saida.Activate
     Exit Sub
 Falha:
-    Debug.Print "ImporFrenteVerso: " & Err.Description
+    MsgBox "ImporFrenteVerso: " & Err.Description, vbExclamation, "IBD"
 End Sub
 
 Private Sub Posicionar(ByVal origem As Document, ByVal indice As Long, ByVal saida As Document, ByVal destino As Page, ByVal x As Double, ByVal y As Double)
@@ -85,3 +90,31 @@ Private Sub Posicionar(ByVal origem As Document, ByVal indice As Long, ByVal sai
     If copia.Count = 0 Then Err.Raise 5, , "Falha ao colar pagina."
     copia.Move x + dx - copia.LeftX, y + dy - copia.BottomY
 End Sub
+
+Private Function PedirNumero(ByVal pergunta As String, ByRef valor As Double, ByVal inicial As Double, _
+    ByVal minimo As Double, ByVal maximo As Double, Optional ByVal inteiro As Boolean = False) As Boolean
+    Dim entrada As String, sep As String
+    sep = Mid$(CStr(1.5), 2, 1)
+    entrada = CStr(inicial)
+    Do
+        entrada = Trim$(InputBox(pergunta, "IBD", entrada))
+        If entrada = "" Then Exit Function
+        entrada = Replace(Replace(entrada, ".", sep), ",", sep)
+        If Not entrada Like "*[!0-9.,+-]*" And IsNumeric(entrada) Then
+            valor = CDbl(entrada)
+            If valor >= minimo And valor <= maximo And (Not inteiro Or Fix(valor) = valor) Then
+                PedirNumero = True
+                Exit Function
+            End If
+        End If
+        MsgBox "Digite um numero " & IIf(inteiro, "inteiro ", "") & "entre " & minimo & " e " & maximo & ".", vbExclamation, "IBD"
+    Loop
+End Function
+
+Private Function PedirSimNao(ByVal pergunta As String, ByRef valor As Boolean) As Boolean
+    Dim resposta As Long
+    resposta = MsgBox(pergunta, vbYesNoCancel + vbQuestion, "IBD")
+    If resposta = vbCancel Then Exit Function
+    valor = (resposta = vbYes)
+    PedirSimNao = True
+End Function

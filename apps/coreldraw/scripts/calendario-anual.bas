@@ -3,7 +3,7 @@ Attribute VB_Name = "IBD_CalendarioAnual"
 ' @ibd-titulo Calendário anual
 ' @ibd-descricao Gera 12 páginas com datas editáveis, domingos e feriados nacionais fixos em destaque.
 ' @ibd-app coreldraw
-' @ibd-versao 1.0.0
+' @ibd-versao 3.0.0
 ' @ibd-tags coreldraw, vba, calendario anual
 ' @ibd-doc docs/coreldraw.md
 
@@ -11,8 +11,9 @@ Option Explicit
 
 Public Sub CalendarioAnual()
     On Error GoTo Falha
-    Dim ano As Long, dia As Long, pos As Long, semana As Variant, t As Shape, camada As Layer
-    ano = Year(Date)
+    Dim ano As Double
+    If Not PedirNumero("Ano do calendario", ano, Year(Date), 1900, 9998, True) Then Exit Sub
+    Dim dia As Long, pos As Long, semana As Variant, t As Shape, camada As Layer
     semana = Array("Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sab")
 
     Dim doc As Document, pg As Page, i As Long, x As Double, y As Double
@@ -42,5 +43,25 @@ Public Sub CalendarioAnual()
     Next i
     Exit Sub
 Falha:
-    Debug.Print "CalendarioAnual: " & Err.Description
+    MsgBox "CalendarioAnual: " & Err.Description, vbExclamation, "IBD"
 End Sub
+
+Private Function PedirNumero(ByVal pergunta As String, ByRef valor As Double, ByVal inicial As Double, _
+    ByVal minimo As Double, ByVal maximo As Double, Optional ByVal inteiro As Boolean = False) As Boolean
+    Dim entrada As String, sep As String
+    sep = Mid$(CStr(1.5), 2, 1)
+    entrada = CStr(inicial)
+    Do
+        entrada = Trim$(InputBox(pergunta, "IBD", entrada))
+        If entrada = "" Then Exit Function
+        entrada = Replace(Replace(entrada, ".", sep), ",", sep)
+        If Not entrada Like "*[!0-9.,+-]*" And IsNumeric(entrada) Then
+            valor = CDbl(entrada)
+            If valor >= minimo And valor <= maximo And (Not inteiro Or Fix(valor) = valor) Then
+                PedirNumero = True
+                Exit Function
+            End If
+        End If
+        MsgBox "Digite um numero " & IIf(inteiro, "inteiro ", "") & "entre " & minimo & " e " & maximo & ".", vbExclamation, "IBD"
+    Loop
+End Function

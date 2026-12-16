@@ -3,38 +3,28 @@ Attribute VB_Name = "IBD_CriarRemendoAdesivo"
 ' @ibd-titulo Remendo de adesivo
 ' @ibd-descricao Recorta uma cópia da seleção em novo documento, incluindo margem.
 ' @ibd-app coreldraw
-' @ibd-versao 1.0.0
+' @ibd-versao 3.0.1
 ' @ibd-tags coreldraw, vba, remendo adesivo
 ' @ibd-doc docs/coreldraw.md
 
 Option Explicit
 
 Public Sub CriarRemendoAdesivo()
-    If Documents.Count = 0 Then Exit Sub
+    If Documents.Count = 0 Then MsgBox "Abra um documento no CorelDRAW.", vbExclamation, "IBD": Exit Sub
     Dim selecionados As ShapeRange
     Set selecionados = ActiveSelectionRange
     If selecionados.Count = 0 Then
-        Debug.Print "Selecione toda a arte da pagina que deve aparecer no remendo.": Exit Sub
+        MsgBox "Selecione toda a arte da pagina que deve aparecer no remendo.", vbExclamation, "IBD"
+        Exit Sub
     End If
 
-    Dim entrada As String, dados As Variant, i As Integer, medida(0 To 4) As Double
-    ' X e Y do canto superior esquerdo, largura, altura e margem em mm.
-    entrada = "10;10;50;30;3"
-    If entrada = "" Then Exit Sub
-    dados = Split(entrada, ";")
-    If UBound(dados) <> 4 Then GoTo Invalido
+    Dim medida(0 To 4) As Double
+    If Not PedirNumero("X a partir da esquerda em mm", medida(0), 10, 0, 45000) Then Exit Sub
+    If Not PedirNumero("Y a partir do topo em mm", medida(1), 10, 0, 45000) Then Exit Sub
+    If Not PedirNumero("Largura em mm", medida(2), 50, 0.01, 45000) Then Exit Sub
+    If Not PedirNumero("Altura em mm", medida(3), 30, 0.01, 45000) Then Exit Sub
+    If Not PedirNumero("Margem em mm", medida(4), 3, 0, 45000) Then Exit Sub
     On Error GoTo Invalido
-    Dim campo As String, separador As String
-    separador = Mid$(CStr(1.5), 2, 1)
-    For i = 0 To 4
-        campo = Trim$(dados(i))
-        If Len(campo) = 0 Or campo Like "*[!0123456789.,]*" Then GoTo Invalido
-        campo = Replace$(Replace$(campo, ".", separador), ",", separador)
-        If InStr(campo, separador) <> InStrRev(campo, separador) Or Not IsNumeric(campo) Then GoTo Invalido
-        medida(i) = CDbl(campo)
-    Next i
-    If medida(2) <= 0 Or medida(3) <= 0 Then GoTo Invalido
-
     Dim fonte As Document, pgFonte As Page, unidade As cdrUnit, w As Double, h As Double
     Set fonte = ActiveDocument
     Set pgFonte = ActivePage
@@ -67,15 +57,11 @@ Public Sub CriarRemendoAdesivo()
     Set clipe = folha.ActiveLayer.CreateRectangle2(folha.LeftX, folha.BottomY, finalW, finalH)
     clipe.Fill.ApplyNoFill
     clipe.Outline.SetNoOutline
-    If arte.Count = 1 Then
-        arte(1).AddToPowerClip clipe, cdrFalse
-    Else
-        arte.Group.AddToPowerClip clipe, cdrFalse
-    End If
-    Debug.Print "Remendo editavel criado. X " & Round(x, 3) & " / Y " & Round(y, 3) & " mm. Formato " & Round(finalW, 3) & " x " & Round(finalH, 3) & " mm."
+    arte.AddToPowerClip clipe, cdrFalse
+    MsgBox "Remendo editavel criado. X " & Round(x, 3) & " / Y " & Round(y, 3) & " mm. Formato " & Round(finalW, 3) & " x " & Round(finalH, 3) & " mm.", vbInformation, "IBD"
     Exit Sub
 Invalido:
-    Debug.Print "Revise os valores. O dano precisa caber na pagina de origem."
+    MsgBox "Revise os valores. O dano precisa caber na pagina de origem.", vbInformation, "IBD"
     Exit Sub
 Falha:
     Dim aviso As String
@@ -86,7 +72,7 @@ Falha:
         copia.Close
     End If
     fonte.Activate
-    Debug.Print aviso
+    MsgBox aviso, vbInformation, "IBD"
 End Sub
 
 Private Function EmMm(ByVal n As Double, ByVal u As cdrUnit) As Double
@@ -99,4 +85,24 @@ End Function
 
 Private Function Maior(ByVal a As Double, ByVal b As Double) As Double
     If a > b Then Maior = a Else Maior = b
+End Function
+
+Private Function PedirNumero(ByVal pergunta As String, ByRef valor As Double, ByVal inicial As Double, _
+    ByVal minimo As Double, ByVal maximo As Double, Optional ByVal inteiro As Boolean = False) As Boolean
+    Dim entrada As String, sep As String
+    sep = Mid$(CStr(1.5), 2, 1)
+    entrada = CStr(inicial)
+    Do
+        entrada = Trim$(InputBox(pergunta, "IBD", entrada))
+        If entrada = "" Then Exit Function
+        entrada = Replace(Replace(entrada, ".", sep), ",", sep)
+        If Not entrada Like "*[!0-9.,+-]*" And IsNumeric(entrada) Then
+            valor = CDbl(entrada)
+            If valor >= minimo And valor <= maximo And (Not inteiro Or Fix(valor) = valor) Then
+                PedirNumero = True
+                Exit Function
+            End If
+        End If
+        MsgBox "Digite um numero " & IIf(inteiro, "inteiro ", "") & "entre " & minimo & " e " & maximo & ".", vbExclamation, "IBD"
+    Loop
 End Function

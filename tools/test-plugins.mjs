@@ -267,12 +267,12 @@ assincronos.push(test('npm run build:plugins empacota todos os 5 softwares com a
   const esperados = [
     ...fs.readdirSync(path.join(RAIZ, 'apps/illustrator/scripts')).filter(f => f.endsWith('.jsx')),
     ...fs.readdirSync(path.join(RAIZ, 'nobel/desktop')).filter(f => f.endsWith('-illustrator.jsx'))
-  ].map(f => 'scripts/' + f.replace(/(-illustrator)?\.jsx$/, '.bas'));
+  ].map(f => 'ibd/' + f.replace(/(-illustrator)?\.jsx$/, '.bas'));
   assert.deepEqual([...modulos.keys()].sort(), esperados.sort());
   for (const [arquivo, dados] of modulos) {
     const src = dados.toString('latin1');
     assert.equal(src, fs.readFileSync(path.join(fontes, path.basename(arquivo)), 'utf8').replace(/\r?\n/g, '\r\n'));
-    assert.doesNotMatch(src, /\b(MsgBox|InputBox|UserForm|ShowDialog|GetOpenFilename)\b/i);
+    assert.doesNotMatch(src, /\b(UserForm|CommandBars|InstalarBarra|ShowDialog)\b/i);
     assert.match(src, /^Option Explicit\r?$/m);
     assert.doesNotMatch(src, /(?<!\r)\n/);
     assert.equal(src.match(/^Public Sub \w+\(\)/gm)?.length, 1, arquivo);
@@ -284,7 +284,13 @@ assincronos.push(test('npm run build:plugins empacota todos os 5 softwares com a
     assert.equal(src.match(/^(Public|Private) (Sub|Function) /gm)?.length, src.match(/^End (Sub|Function)/gm)?.length, arquivo);
     assert.doesNotMatch(src, /(?:[^\n]* _\r\n){25}/);
   }
-  const liberar = modulos.get('scripts/remover-mascaras.bas').toString('latin1');
+  // Uma ferramenta deve poder pedir parametros sem instalar formularios ou painéis.
+  for (const nome of ['criar-peca-padrao', 'criar-papel-padrao', 'deslocamento-expandir-contorno', 'margem-seguranca-guias', 'guias-selecao-margem']) {
+    const modulo = modulos.get('ibd/' + nome + '.bas').toString('latin1');
+    assert.match(modulo, /\bInputBox\(/i, nome);
+    assert.doesNotMatch(modulo, /Debug\.Print Executar/i, nome);
+  }
+  const liberar = modulos.get('ibd/remover-mascaras.bas').toString('latin1');
   assert.match(liberar, /pc\.ExtractShapes[\s\S]*If arte.Count = quantidade And quantidade > 0 Then\s+s\.Delete/);
 }));
 
@@ -396,7 +402,7 @@ assincronos.push(test('criar-plugin.mjs gera pacotes customizados com icone e co
       saida: cdOut
     });
     const cdEntries = lerZip(fs.readFileSync(cdOut));
-    assert.deepEqual([...cdEntries.keys()], ['scripts/deslocamento-expandir-contorno.bas']);
+    assert.deepEqual([...cdEntries.keys()], ['ibd/deslocamento-expandir-contorno.bas']);
     assert.match([...cdEntries.values()][0].toString('latin1'), /Public Sub DeslocarExpandirContorno\(\)\r\n/);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -444,7 +450,7 @@ assincronos.push(test('site/src/plugin-builder.js gera .ccx, CEP .zip e CorelDRA
     obterCodigo: () => 'Attribute VB_Name = "IBD_M"\nPublic Sub Run()\nEnd Sub\n'
   });
   const cdZip = lerZip(pkgCd.bytes);
-  assert.deepEqual([...cdZip.keys()], ['scripts/margem-seguranca-guias.bas']);
+  assert.deepEqual([...cdZip.keys()], ['ibd/margem-seguranca-guias.bas']);
   assert.match([...cdZip.values()][0].toString('latin1'), /Public Sub Run\(\)\r\n/);
 }));
 

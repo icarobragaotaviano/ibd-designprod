@@ -3,7 +3,7 @@ Attribute VB_Name = "IBD_ImpressaoECorte"
 ' @ibd-titulo Impressão e corte
 ' @ibd-descricao Monta arte e faca, cria cruzes de registro e exporta PDF e PLT.
 ' @ibd-app coreldraw
-' @ibd-versao 1.0.0
+' @ibd-versao 3.0.0
 ' @ibd-tags coreldraw, vba, impressao e corte
 ' @ibd-doc docs/coreldraw.md
 
@@ -16,7 +16,7 @@ Public Sub ImpressaoECorte()
     Dim original As Shape, mestre As Shape, copia As Shape
     Dim camadaArte As Layer, camadaFaca As Layer, camadaMarcas As Layer
     Dim efeito As Effect, partes As ShapeRange, parte As Shape, direcao As cdrContourDirection
-    Dim p As Variant, entrada As String, n As Long, i As Long, j As Long
+    Dim n As Long, i As Long, j As Long
     Dim w As Double, h As Double, margem As Double, intervalo As Double, afastamento As Double
     Dim cruzes As Boolean, retangular As Boolean, pt As Double, vermelho As Color, preto As Color
     Dim ax As Double, ay As Double, ar As Double, ab As Double
@@ -30,19 +30,16 @@ Public Sub ImpressaoECorte()
     Set doc = ActiveDocument
     Set origem = ActivePage
     Set original = ActiveSelectionRange(1)
-    ' Largura, altura, margem, intervalo, quantidade (0 = preencher),
-    ' deslocamento da faca, cruzes (1 = sim), faca retangular (1 = sim).
-    entrada = "328;478;10;5;0;0;1;0"
-    If Len(entrada) = 0 Then Exit Sub
-    p = Split(entrada, ";")
-    If UBound(p) <> 7 Then Err.Raise 5, , "Informe oito parametros separados por ponto e virgula."
-    w = Numero(p(0)): h = Numero(p(1)): margem = Numero(p(2)): intervalo = Numero(p(3))
-    afastamento = Numero(p(5))
-    If w <= 0 Or h <= 0 Or margem < 0 Or intervalo < 0 Or Abs(afastamento) > 100 Then Err.Raise 5, , "Confira as medidas."
-    If Numero(p(4)) < 0 Or Numero(p(4)) > 500 Or Fix(Numero(p(4))) <> Numero(p(4)) Then Err.Raise 5, , "Quantidade inteira entre 0 e 500."
-    n = CLng(Numero(p(4)))
-    If (Numero(p(6)) <> 0 And Numero(p(6)) <> 1) Or (Numero(p(7)) <> 0 And Numero(p(7)) <> 1) Then Err.Raise 5, , "Use 0 ou 1 para cruzes e tipo de faca."
-    cruzes = (Numero(p(6)) = 1): retangular = (Numero(p(7)) = 1)
+    Dim quantidade As Double
+    If Not PedirNumero("Largura da folha em mm", w, 328, 1, 45000) Then Exit Sub
+    If Not PedirNumero("Altura da folha em mm", h, 478, 1, 45000) Then Exit Sub
+    If Not PedirNumero("Margem em mm", margem, 10, 0, 22500) Then Exit Sub
+    If Not PedirNumero("Intervalo entre pecas em mm", intervalo, 5, 0, 10000) Then Exit Sub
+    If Not PedirNumero("Copias (0 = preencher a folha)", quantidade, 0, 0, 500, True) Then Exit Sub
+    n = CLng(quantidade)
+    If Not PedirNumero("Deslocamento da faca em mm (negativo para dentro)", afastamento, 0, -100, 100) Then Exit Sub
+    If Not PedirSimNao("Incluir cruzes de registro? Exige margem minima de 8 mm.", cruzes) Then Exit Sub
+    If Not PedirSimNao("Usar faca retangular? Nao = contorno de uma curva fechada.", retangular) Then Exit Sub
     If cruzes And margem < 8 Then Err.Raise 5, , "As cruzes exigem margem minima de 8 mm."
 
     Dim pasta As String
@@ -161,9 +158,10 @@ Public Sub ImpressaoECorte()
     camadaFaca.Shapes.All.CreateSelection
     doc.Export pasta & "corte.plt", cdrPLT, cdrSelection
     paginaArte.Activate
+    MsgBox "Arquivos salvos em " & pasta, vbInformation, "IBD"
     Exit Sub
 ErroSaida:
-    Debug.Print Err.Description
+    MsgBox Err.Description, vbExclamation, "IBD"
     Exit Sub
 
 Falha:
@@ -175,18 +173,8 @@ Falha:
     If Not origem Is Nothing Then origem.Activate
     If grupo Then doc.EndCommandGroup
     If mudouUnidade Then doc.Unit = unidade
-    Debug.Print mensagem
+    MsgBox mensagem, vbInformation, "IBD"
 End Sub
-
-Private Function Numero(ByVal texto As String) As Double
-    texto = Replace(Trim$(texto), ",", ".")
-    If Len(texto) = 0 Or texto Like "*[!0-9.+-]*" Then Err.Raise 5, , "Medida invalida: " & texto
-    Dim separador As String, local As String
-    separador = Mid$(CStr(1.5), 2, 1)
-    local = Replace(texto, ".", separador)
-    If Not IsNumeric(local) Then Err.Raise 5, , "Medida invalida: " & texto
-    Numero = CDbl(local)
-End Function
 
 Private Sub LinhaTecnica(ByVal objeto As Shape, ByVal espessura As Double, ByVal cor As Color)
     objeto.Fill.ApplyNoFill
@@ -214,5 +202,32 @@ Private Function NovaPasta(ByVal doc As Document) As String
     Loop
     fs.CreateFolder pasta
     NovaPasta = pasta & "\"
-    Debug.Print pasta
+End Function
+
+Private Function PedirNumero(ByVal pergunta As String, ByRef valor As Double, ByVal inicial As Double, _
+    ByVal minimo As Double, ByVal maximo As Double, Optional ByVal inteiro As Boolean = False) As Boolean
+    Dim entrada As String, sep As String
+    sep = Mid$(CStr(1.5), 2, 1)
+    entrada = CStr(inicial)
+    Do
+        entrada = Trim$(InputBox(pergunta, "IBD", entrada))
+        If entrada = "" Then Exit Function
+        entrada = Replace(Replace(entrada, ".", sep), ",", sep)
+        If Not entrada Like "*[!0-9.,+-]*" And IsNumeric(entrada) Then
+            valor = CDbl(entrada)
+            If valor >= minimo And valor <= maximo And (Not inteiro Or Fix(valor) = valor) Then
+                PedirNumero = True
+                Exit Function
+            End If
+        End If
+        MsgBox "Digite um numero " & IIf(inteiro, "inteiro ", "") & "entre " & minimo & " e " & maximo & ".", vbExclamation, "IBD"
+    Loop
+End Function
+
+Private Function PedirSimNao(ByVal pergunta As String, ByRef valor As Boolean) As Boolean
+    Dim resposta As Long
+    resposta = MsgBox(pergunta, vbYesNoCancel + vbQuestion, "IBD")
+    If resposta = vbCancel Then Exit Function
+    valor = (resposta = vbYes)
+    PedirSimNao = True
 End Function

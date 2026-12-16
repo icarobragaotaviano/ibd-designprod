@@ -3,7 +3,7 @@ Attribute VB_Name = "IBD_RemoverMascaras"
 ' @ibd-titulo Remover máscaras de recorte
 ' @ibd-descricao Extrai PowerClips aninhados em todas as páginas e remove os recipientes vazios.
 ' @ibd-app coreldraw
-' @ibd-versao 1.0.0
+' @ibd-versao 3.0.0
 ' @ibd-tags coreldraw, vba, remover mascaras
 ' @ibd-doc docs/coreldraw.md
 
@@ -11,10 +11,11 @@ Option Explicit
 
 Public Sub RemoverMascaras()
     On Error GoTo Falha
-    If Documents.Count = 0 Then Exit Sub
+    If Documents.Count = 0 Then MsgBox "Abra um documento no CorelDRAW.", vbExclamation, "IBD": Exit Sub
     Dim doc As Document, pg As Page
     Set doc = ActiveDocument
     Set pg = doc.ActivePage
+    If MsgBox("Extrair a arte e apagar os recipientes PowerClip editaveis de todas as paginas?", vbOKCancel + vbExclamation, "IBD") <> vbOK Then Exit Sub
     Dim anterior As cdrUnit, iniciou As Boolean
     anterior = doc.Unit
     doc.BeginCommandGroup "RemoverMascaras"
@@ -26,7 +27,7 @@ Public Sub RemoverMascaras()
         Liberar pagina.Shapes, total
     Next pagina
     pg.Activate
-    Debug.Print "PowerClips removidos: " & total
+    MsgBox "PowerClips removidos: " & total, vbInformation, "IBD"
 Fim:
     On Error Resume Next
     If iniciou Then
@@ -35,7 +36,7 @@ Fim:
     End If
     Exit Sub
 Falha:
-    Debug.Print "RemoverMascaras: " & Err.Description
+    MsgBox "RemoverMascaras: " & Err.Description, vbExclamation, "IBD"
     Resume Fim
 End Sub
 
@@ -70,5 +71,5 @@ Private Sub Extrair(ByVal s As Shape, ByRef total As Long)
     End If
     Exit Sub
 Falha:
-    Debug.Print Err.Description
+    MsgBox Err.Description, vbExclamation, "IBD"
 End Sub

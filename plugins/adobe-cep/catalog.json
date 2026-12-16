@@ -100,12 +100,12 @@
     {
       "id": "coreldraw/abrir-gabarito",
       "titulo": "Abrir gabarito SVG",
-      "descricao": "Abre gabarito.svg ao lado do documento ou na pasta Documentos.",
+      "descricao": "Escolha um arquivo SVG no seletor de arquivos do CorelDRAW.",
       "app": "coreldraw",
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/abrir-gabarito.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.1",
       "tags": [
         "coreldraw",
         "vba",
@@ -121,7 +121,7 @@
       "tipo": "script",
       "icone": "organizacao",
       "arquivo": "apps/coreldraw/scripts/abrir-pasta-scripts.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -137,7 +137,7 @@
       "tipo": "script",
       "icone": "auditoria",
       "arquivo": "apps/coreldraw/scripts/auditar-arte.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -153,7 +153,7 @@
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/caderno-parametrico.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -169,7 +169,7 @@
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/calendario-anual.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -185,7 +185,7 @@
       "tipo": "script",
       "icone": "contorno-offset",
       "arquivo": "apps/coreldraw/scripts/camada-tecnica.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -201,7 +201,7 @@
       "tipo": "script",
       "icone": "auditoria",
       "arquivo": "apps/coreldraw/scripts/conferir-corte.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -217,7 +217,7 @@
       "tipo": "script",
       "icone": "papel",
       "arquivo": "apps/coreldraw/scripts/criar-papel-padrao.bas",
-      "versao": "2.0.0",
+      "versao": "3.0.0",
       "tags": [
         "papel",
         "nobel",
@@ -240,7 +240,7 @@
       "tipo": "script",
       "icone": "peca",
       "arquivo": "apps/coreldraw/scripts/criar-peca-padrao.bas",
-      "versao": "2.0.0",
+      "versao": "3.0.0",
       "tags": [
         "peca",
         "cartao",
@@ -255,12 +255,12 @@
     {
       "id": "coreldraw/deslocamento-expandir-contorno",
       "titulo": "Gerar contorno deslocado e expandido",
-      "descricao": "Aplica contorno vetorial deslocado (externo ou interno), separa o efeito em curvas editáveis, limpa preenchimento e aplica traço CMYK ou RGB.",
+      "descricao": "Aplica contorno vetorial deslocado (externo ou interno), separa o efeito em curvas editáveis, limpa preenchimento e aplica traço CMYK.",
       "app": "coreldraw",
       "tipo": "script",
       "icone": "contorno-offset",
       "arquivo": "apps/coreldraw/scripts/deslocamento-expandir-contorno.bas",
-      "versao": "2.0.0",
+      "versao": "3.0.1",
       "tags": [
         "contorno",
         "deslocamento",
@@ -279,7 +279,7 @@
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/enobrecimento.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -290,12 +290,12 @@
     {
       "id": "coreldraw/estruturas-calendario",
       "titulo": "Estrutura de calendário",
-      "descricao": "Desenha faca, vincos e encaixe de uma base de mesa de 210 mm.",
+      "descricao": "Desenha faca, vincos e encaixe de uma base de mesa com largura ajustável.",
       "app": "coreldraw",
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/estruturas-calendario.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -311,7 +311,7 @@
       "tipo": "script",
       "icone": "contorno-offset",
       "arquivo": "apps/coreldraw/scripts/exportar-corte.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -327,7 +327,7 @@
       "tipo": "script",
       "icone": "exportar",
       "arquivo": "apps/coreldraw/scripts/exportar-pranchetas.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -338,12 +338,12 @@
     {
       "id": "coreldraw/fechar-pdf",
       "titulo": "Fechar PDF",
-      "descricao": "Publica o documento inteiro em PDF com texto em curvas e sem marcas.",
+      "descricao": "Publica o documento inteiro em PDF com opções de texto em curvas e marcas.",
       "app": "coreldraw",
       "tipo": "script",
       "icone": "pdf",
       "arquivo": "apps/coreldraw/scripts/fechar-pdf.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -359,7 +359,7 @@
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/gabaritos-pre-impressao.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -370,12 +370,12 @@
     {
       "id": "coreldraw/guias-selecao-margem",
       "titulo": "Guias da seleção",
-      "descricao": "Cria quatro guias externas com margem de 3 mm.",
+      "descricao": "Cria quatro guias externas com margem definida pelo usuário em milímetros.",
       "app": "coreldraw",
       "tipo": "script",
       "icone": "remendo",
       "arquivo": "apps/coreldraw/scripts/guias-selecao-margem.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -391,7 +391,7 @@
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/imposicao-arte-corte.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -407,7 +407,7 @@
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/imposicao-frente-verso.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -423,7 +423,7 @@
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/imposicao-livretos.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -439,7 +439,7 @@
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/impressao-e-corte.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -455,7 +455,7 @@
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/marcas-corte-vinco.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -471,7 +471,7 @@
       "tipo": "script",
       "icone": "guia-interna",
       "arquivo": "apps/coreldraw/scripts/margem-seguranca-guias.bas",
-      "versao": "2.0.0",
+      "versao": "3.0.1",
       "tags": [
         "guias",
         "margem",
@@ -489,7 +489,7 @@
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/mascara-objeto.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.1",
       "tags": [
         "coreldraw",
         "vba",
@@ -505,7 +505,7 @@
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/mascara-prancheta.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.1",
       "tags": [
         "coreldraw",
         "vba",
@@ -521,7 +521,7 @@
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/organizacao-documento.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -537,7 +537,7 @@
       "tipo": "script",
       "icone": "auditoria",
       "arquivo": "apps/coreldraw/scripts/preflight-digital.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -548,12 +548,12 @@
     {
       "id": "coreldraw/preflight-express",
       "titulo": "Preflight rápido",
-      "descricao": "Corrige pretos compostos finos e converte textos em curvas numa cópia CDR.",
+      "descricao": "Corrige pretos compostos finos e permite converter textos em curvas numa cópia CDR.",
       "app": "coreldraw",
       "tipo": "script",
       "icone": "auditoria",
       "arquivo": "apps/coreldraw/scripts/preflight-express.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -569,7 +569,7 @@
       "tipo": "script",
       "icone": "remendo",
       "arquivo": "apps/coreldraw/scripts/remendo-adesivo.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.1",
       "tags": [
         "coreldraw",
         "vba",
@@ -585,7 +585,7 @@
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/remover-mascaras.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -601,7 +601,7 @@
       "tipo": "script",
       "icone": "acao",
       "arquivo": "apps/coreldraw/scripts/retangulo-prancheta.bas",
-      "versao": "1.0.0",
+      "versao": "3.0.0",
       "tags": [
         "coreldraw",
         "vba",
@@ -617,7 +617,7 @@
       "tipo": "script",
       "icone": "cotas",
       "arquivo": "apps/coreldraw/scripts/texto-dimensoes-objeto.bas",
-      "versao": "2.0.0",
+      "versao": "3.0.0",
       "tags": [
         "dimensoes",
         "medida",
