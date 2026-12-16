@@ -196,6 +196,23 @@
       "doc": "docs/ferramentas-vetor.md"
     },
     {
+      "id": "illustrator/abrir-pasta-scripts",
+      "titulo": "Abrir pasta de scripts",
+      "descricao": "Abre a pasta de scripts do Illustrator atual no Finder ou no Explorador de Arquivos.",
+      "app": "illustrator",
+      "tipo": "script",
+      "icone": "organizacao",
+      "arquivo": "apps/illustrator/scripts/abrir-pasta-scripts.jsx",
+      "versao": "1.0.0",
+      "tags": [
+        "scripts",
+        "pasta",
+        "instalação",
+        "Finder",
+        "Explorer"
+      ]
+    },
+    {
       "id": "illustrator/caderno-parametrico",
       "titulo": "Cadernos",
       "descricao": "Gere capa e miolo paginado com pauta, grade, pontos ou páginas livres.",
@@ -628,6 +645,23 @@
       "doc": "docs/folha/README.md",
       "categoria": "preflight",
       "ordemCategoria": 0
+    },
+    {
+      "id": "illustrator/remover-mascaras",
+      "titulo": "Remover máscaras de recorte",
+      "descricao": "Libera os recortes do documento e apaga os caminhos de máscara, preservando a arte e os grupos.",
+      "app": "illustrator",
+      "tipo": "script",
+      "icone": "ai-mascara-objeto",
+      "arquivo": "apps/illustrator/scripts/remover-mascaras.jsx",
+      "versao": "1.0.0",
+      "tags": [
+        "máscara",
+        "recorte",
+        "clipping mask",
+        "liberar",
+        "limpar"
+      ]
     },
     {
       "id": "illustrator/retangulo-prancheta",
