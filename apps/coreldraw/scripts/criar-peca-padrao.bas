@@ -3,7 +3,7 @@ Attribute VB_Name = "IBD_CriarPecaPadrao"
 ' @ibd-titulo Criar peça gráfica padrão
 ' @ibd-descricao Cria documento, página ou molde vetorial nas peças mais comuns (cartão 90×50, panfletos 140×100, 140×200, 100×150, A4, A5, tags, etiquetas e outras).
 ' @ibd-app coreldraw
-' @ibd-versao 1.0.0
+' @ibd-versao 2.0.0
 ' @ibd-tags peca, cartao, panfleto, folder, etiqueta, pagina, documento, coreldraw
 
 Option Explicit
@@ -29,66 +29,7 @@ Public Function ObterListaPecas() As Variant
 End Function
 
 Public Sub CriarPecaPadrao()
-    Dim lista As Variant
-    Dim menu As String
-    Dim i As Long
-    Dim p As Variant
-    Dim entrada As String
-    Dim partes As Variant
-    Dim idx As Long
-    Dim modo As String
-    Dim ori As String
-    Dim sangria As Double
-    Dim margem As Double
-    Dim wMm As Double, hMm As Double
-    Dim nomeFmt As String
-    Dim msg As String
-
-    lista = ObterListaPecas()
-    menu = "Escolha o numero da peca (ou digite LxA em mm):" & vbCrLf
-    For i = 0 To 9
-        p = Split(lista(i), "|")
-        menu = menu & (i + 1) & ") " & p(0) & " (" & p(1) & "x" & p(2) & ")   "
-        If (i Mod 2) = 1 Then menu = menu & vbCrLf
-    Next i
-    menu = menu & vbCrLf & "11-63: Cartao ISO/Duplo, Filipeta, DL, Folders, Pastas, Livros, Etiquetas, Tags, PDV, Envelopes" & vbCrLf & _
-           "Opcional: numero ; modo (D=Novo Doc, P=Nova Pagina, R=Redim Pagina, M=Molde na pagina) ; ori (V/H) ; margemMm ; sangriaMm"
-
-    entrada = InputBox(menu, "IBD - Criar peca grafica padrao", "1;D;;5;3")
-    If Trim$(entrada) = "" Then Exit Sub
-
-    partes = Split(entrada, ";")
-    modo = "D"
-    ori = ""
-    margem = 5#
-    sangria = 3#
-    If UBound(partes) >= 1 Then modo = UCase$(Trim$(partes(1)))
-    If UBound(partes) >= 2 Then ori = UCase$(Trim$(partes(2)))
-    If UBound(partes) >= 3 Then margem = Val(Replace(Trim$(partes(3)), ",", "."))
-    If UBound(partes) >= 4 Then sangria = Val(Replace(Trim$(partes(4)), ",", "."))
-
-    If InStr(1, partes(0), "x", vbTextCompare) > 0 Then
-        Dim dims As Variant
-        dims = Split(LCase$(Trim$(partes(0))), "x")
-        wMm = Val(Replace(dims(0), ",", "."))
-        hMm = Val(Replace(dims(1), ",", "."))
-        nomeFmt = "Peca " & wMm & "x" & hMm
-    Else
-        idx = CLng(Val(Trim$(partes(0)))) - 1
-        If idx < 0 Or idx > UBound(lista) Then
-            MsgBox "Numero de peca invalido (1 a " & (UBound(lista) + 1) & ").", vbExclamation, "IBD - Peca padrao"
-            Exit Sub
-        End If
-        p = Split(lista(idx), "|")
-        nomeFmt = CStr(p(0))
-        wMm = Val(p(1))
-        hMm = Val(p(2))
-    End If
-
-    msg = ExecutarCriarPeca(nomeFmt, wMm, hMm, ori, modo, margem, sangria)
-    If Left$(msg, 5) = "ERRO:" Then
-        MsgBox Mid$(msg, 6), vbExclamation, "IBD - Peca padrao"
-    End If
+    Debug.Print ExecutarCriarPeca("Cartao de visita BR", 90, 50, "H", "D", 3, 3)
 End Sub
 
 Public Function ExecutarCriarPeca( _
@@ -129,7 +70,7 @@ Public Function ExecutarCriarPeca( _
     If modo = "" Then modo = "D"
 
     On Error GoTo ErrHandler
-    If modo = "M" And Not ActiveDocument Is Nothing Then
+    If modo = "M" And Documents.Count > 0 Then
         Set doc = ActiveDocument
         origUnit = doc.Unit
         doc.Unit = cdrMillimeter
@@ -147,7 +88,7 @@ Public Function ExecutarCriarPeca( _
         ret.Fill.ApplyNoFill
         ret.Outline.SetProperties Width:=0.2, Color:=CreateCMYKColor(0, 100, 0, 0)
         ret.CreateSelection
-    ElseIf modo = "D" Or ActiveDocument Is Nothing Then
+    ElseIf modo = "D" Or Documents.Count = 0 Then
         Set doc = Application.CreateDocument
         origUnit = doc.Unit
         doc.Unit = cdrMillimeter

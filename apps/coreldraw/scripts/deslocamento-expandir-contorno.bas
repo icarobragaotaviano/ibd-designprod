@@ -1,105 +1,16 @@
-Attribute VB_Name = "IBD_DeslocamentoExpandirContorno"
+Attribute VB_Name = "IBD_DeslocarContorno"
 ' @ibd-id coreldraw/deslocamento-expandir-contorno
 ' @ibd-titulo Gerar contorno deslocado e expandido
 ' @ibd-descricao Aplica contorno vetorial deslocado (externo ou interno), separa o efeito em curvas editáveis, limpa preenchimento e aplica traço CMYK ou RGB.
 ' @ibd-app coreldraw
-' @ibd-versao 1.1.0
+' @ibd-versao 2.0.0
 ' @ibd-tags contorno, deslocamento, offset, separar, faca, coreldraw
 ' @ibd-doc docs/ferramentas-vetor.md
 
 Option Explicit
 
 Public Sub DeslocarExpandirContorno()
-    Dim doc As Document
-    Dim entrada As String
-    Dim partes As Variant
-    Dim offsetMm As Double
-    Dim codigoCanto As String
-    Dim strokePt As Double
-    Dim entradaCor As String
-    Dim cmykVals(3) As Long
-    Dim manterOriginal As Boolean
-    Dim unificarFormas As Boolean
-    Dim respManter As VbMsgBoxResult
-    Dim respUnificar As VbMsgBoxResult
-    Dim msg As String
-
-    If ActiveDocument Is Nothing Then
-        MsgBox "Abra um documento antes de executar esta macro.", vbExclamation, "IBD - Contorno deslocado"
-        Exit Sub
-    End If
-
-    Set doc = ActiveDocument
-    If doc.SelectionRange.Count = 0 Then
-        MsgBox "Selecione pelo menos um objeto vetorial.", vbExclamation, "IBD - Contorno deslocado"
-        Exit Sub
-    End If
-
-    entrada = InputBox( _
-        "Selecao: " & doc.SelectionRange.Count & " objeto(s)" & vbCrLf & _
-        "Config rapida: desloc mm (+ fora/- dentro) ; canto (M/R/C) ; pt ; CMYK ; manter (S/N):", _
-        "IBD - Deslocamento + Expandir + Contorno", _
-        "2;M;1;0,100,0,0;S")
-    If Trim$(entrada) = "" Then Exit Sub
-
-    partes = Split(entrada, ";")
-    offsetMm = Val(Replace(Trim$(partes(0)), ",", "."))
-    If offsetMm = 0# Then
-        MsgBox "Informe um deslocamento diferente de zero.", vbExclamation, "IBD - Contorno deslocado"
-        Exit Sub
-    End If
-
-    codigoCanto = "M"
-    If UBound(partes) >= 1 Then codigoCanto = UCase$(Trim$(partes(1)))
-
-    strokePt = 1#
-    If UBound(partes) >= 2 Then
-        strokePt = Val(Replace(Trim$(partes(2)), ",", "."))
-    End If
-    If strokePt <= 0# Then
-        MsgBox "A espessura do contorno deve ser maior que zero.", vbExclamation, "IBD - Contorno deslocado"
-        Exit Sub
-    End If
-
-    If UBound(partes) >= 3 Then
-        entradaCor = Trim$(partes(3))
-    Else
-        entradaCor = InputBox( _
-            "Cor CMYK do contorno (C,M,Y,K de 0 a 100 - padrao Magenta corte):", _
-            "IBD - Cor do contorno", _
-            "0,100,0,0")
-        If Trim$(entradaCor) = "" Then Exit Sub
-    End If
-    If Not LerCmyk(entradaCor, cmykVals) Then
-        MsgBox "Cor CMYK invalida. Use quatro numeros separados por virgula (ex: 0,100,0,0).", vbExclamation, "IBD - Contorno deslocado"
-        Exit Sub
-    End If
-
-    If UBound(partes) >= 4 Then
-        manterOriginal = (UCase$(Trim$(partes(4))) <> "N")
-    Else
-        respManter = MsgBox( _
-            "Manter os objetos originais intactos?", _
-            vbYesNoCancel + vbQuestion, _
-            "IBD - Manter original")
-        If respManter = vbCancel Then Exit Sub
-        manterOriginal = (respManter = vbYes)
-    End If
-
-    unificarFormas = False
-    If doc.SelectionRange.Count > 1 Then
-        respUnificar = MsgBox( _
-            "Unificar (Weld/Boundary) as " & doc.SelectionRange.Count & " formas selecionadas antes de gerar o contorno?", _
-            vbYesNoCancel + vbQuestion, _
-            "IBD - Unificar formas")
-        If respUnificar = vbCancel Then Exit Sub
-        unificarFormas = (respUnificar = vbYes)
-    End If
-
-    msg = ExecutarDeslocarContorno(offsetMm, codigoCanto, strokePt, cmykVals(0), cmykVals(1), cmykVals(2), cmykVals(3), manterOriginal, unificarFormas)
-    If Left$(msg, 5) = "ERRO:" Then
-        MsgBox Mid$(msg, 6), vbExclamation, "IBD - Contorno deslocado"
-    End If
+    Debug.Print ExecutarDeslocarContorno(2, "R", 0.25, 0, 100, 0, 0, True, False)
 End Sub
 
 Public Function ExecutarDeslocarContorno( _

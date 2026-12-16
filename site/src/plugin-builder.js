@@ -1,6 +1,6 @@
 /**
  * Construtor 100% em navegador de plugins com icone personalizado ("iconezinho").
- * Monta arquivos .ccx (Photoshop/InDesign UXP), .zip (Adobe CEP / CorelDRAW + .ico),
+ * Monta arquivos .ccx (Photoshop/InDesign UXP), .zip (Adobe CEP / CorelDRAW),
  * .jsx (After Effects ScriptUI Panel) ou .js (TraceDraw) usando as definicoes de
  * window.IBDIcones sem depender de servidor.
  */
@@ -334,7 +334,7 @@
     if (chaves.length === 1) {
       if (chaves[0] === 'photoshop') return 'photoshop-uxp';
       if (chaves[0] === 'indesign') return 'indesign-uxp';
-      if (chaves[0] === 'coreldraw') return 'coreldraw-barra';
+      if (chaves[0] === 'coreldraw') return 'coreldraw-scripts';
       if (chaves[0] === 'aftereffects') return 'aftereffects-painel';
       if (chaves[0] === 'tracedraw') return 'tracedraw';
       return 'adobe-cep';
@@ -427,23 +427,15 @@
         };
       }
 
-      if (formato === 'coreldraw-barra') {
-        var icoNome = slug + '.ico';
-        var entradasCd = [{ nome: 'icones/' + icoNome, dados: icoBytes(defIcone, 32, corHex, fundoHex) }];
-        var macros = [];
-        resolvidos.forEach(function (r, idx) {
-          var base = (r.item.arquivo && r.item.arquivo.split('/').pop()) || ('script-' + idx + '.bas');
-          entradasCd.push({ nome: 'scripts/' + base, dados: strBytes(r.code) });
-          var vb = (r.code.match(/^Attribute\s+VB_Name\s*=\s*"([^"]+)"/m) || [])[1] || ('IBD_' + idx);
-          var sub = (r.code.match(/^Public\s+Sub\s+([A-Za-z0-9_]+)\s*\(/m) || [])[1] || 'Executar';
-          macros.push({ titulo: r.item.titulo, macro: 'GlobalMacros.' + vb + '.' + sub });
+      if (formato === 'coreldraw-scripts' || formato === 'coreldraw-barra') {
+        var entradasCd = resolvidos.map(function (r) {
+          if (r.item.app !== 'coreldraw' || !/\.bas$/i.test(r.item.arquivo)) throw new Error('Selecione apenas macros do CorelDRAW.');
+          var texto = r.code.replace(/\r?\n/g, '\r\n').replace(/[–—]/g, '-');
+          if (/[^\x00-\xff]/.test(texto)) throw new Error('Caractere fora do Latin-1 em ' + r.item.arquivo);
+          var dados = new Uint8Array(texto.length);
+          for (var j = 0; j < texto.length; j++) dados[j] = texto.charCodeAt(j);
+          return { nome: 'scripts/' + r.item.arquivo.split('/').pop(), dados: dados };
         });
-        var basInst = ('Attribute VB_Name = "IBD_' + slug.replace(/[^a-z0-9]/gi, '').slice(0, 16) + '"\r\nOption Explicit\r\nPublic Sub InstalarBarraPersonalizada()\r\n    Const BAR_NOME As String = "' + nomeFinal + '"\r\n    Const CUI_BAR_TOP As Long = 1\r\n    Const CAT_MACROS As String = "2cc24a3e-fe24-4708-9a74-9c75406eebcd"\r\n    Dim bar As CommandBar, btn As Object, pastaIcones As String, i As Long\r\n    pastaIcones = InputBox("Pasta com o arquivo ' + icoNome + ' (terminando com \\):", BAR_NOME, "C:\\IBD_Custom\\icones\\")\r\n    If Trim$(pastaIcones) = "" Then Exit Sub\r\n    If Right$(pastaIcones, 1) <> "\\" And Right$(pastaIcones, 1) <> "/" Then pastaIcones = pastaIcones & "\\"\r\n    For i = FrameWork.CommandBars.Count To 1 Step -1\r\n        If FrameWork.CommandBars(i).Name = BAR_NOME Then FrameWork.CommandBars(i).Delete\r\n    Next i\r\n    Set bar = FrameWork.CommandBars.Add(BAR_NOME, CUI_BAR_TOP, False)\r\n' +
-          macros.map(function (m) {
-            return '    Set btn = bar.Controls.AddCustomButton(CAT_MACROS, "' + m.macro + '")\r\n    If Not btn Is Nothing Then\r\n        btn.Caption = "' + m.titulo + '"\r\n        On Error Resume Next\r\n        btn.SetIcon2 pastaIcones & "' + icoNome + '"\r\n        If Err.Number <> 0 Then btn.SetCustomIcon pastaIcones & "' + icoNome + '"\r\n        On Error GoTo 0\r\n    End If';
-          }).join('\r\n') +
-          '\r\n    bar.Visible = True\r\nEnd Sub\r\n');
-        entradasCd.push({ nome: 'IBD_InstalarCustom.bas', dados: strBytes(basInst) });
         return {
           nomeArquivo: 'ibd-coreldraw-' + slug + '.zip',
           mime: 'application/zip',

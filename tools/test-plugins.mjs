@@ -261,7 +261,41 @@ assincronos.push(test('npm run build:plugins empacota todos os 5 softwares com a
   assert.ok(!/=>/.test(aeSemCom));
   assert.match(aeJsx, /aftereffects\/painel-ocultas/);
 
-  const cdMap = lerZip(fs.readFileSync(path.join(RAIZ, 'dist', `${marca.id}-coreldraw-barra-${v}.zip`)));
+  const modulos = lerZip(fs.readFileSync(path.join(RAIZ, 'dist', `${marca.id}-coreldraw-scripts-${v}.zip`)));
+  const fontes = path.join(RAIZ, 'apps/coreldraw/scripts');
+  const nomes = new Set();
+  const esperados = [
+    ...fs.readdirSync(path.join(RAIZ, 'apps/illustrator/scripts')).filter(f => f.endsWith('.jsx')),
+    ...fs.readdirSync(path.join(RAIZ, 'nobel/desktop')).filter(f => f.endsWith('-illustrator.jsx'))
+  ].map(f => 'scripts/' + f.replace(/(-illustrator)?\.jsx$/, '.bas'));
+  assert.deepEqual([...modulos.keys()].sort(), esperados.sort());
+  for (const [arquivo, dados] of modulos) {
+    const src = dados.toString('latin1');
+    assert.equal(src, fs.readFileSync(path.join(fontes, path.basename(arquivo)), 'utf8').replace(/\r?\n/g, '\r\n'));
+    assert.doesNotMatch(src, /\b(MsgBox|InputBox|UserForm|ShowDialog|GetOpenFilename)\b/i);
+    assert.match(src, /^Option Explicit\r?$/m);
+    assert.doesNotMatch(src, /(?<!\r)\n/);
+    assert.equal(src.match(/^Public Sub \w+\(\)/gm)?.length, 1, arquivo);
+    for (const re of [/^Attribute VB_Name = "(\w{1,31})"/, /^Public Sub (\w+)\(\)/m]) {
+      const nome = src.match(re)?.[1]?.toLowerCase();
+      assert.ok(nome && !nomes.has(nome), arquivo);
+      nomes.add(nome);
+    }
+    assert.equal(src.match(/^(Public|Private) (Sub|Function) /gm)?.length, src.match(/^End (Sub|Function)/gm)?.length, arquivo);
+    assert.doesNotMatch(src, /(?:[^\n]* _\r\n){25}/);
+  }
+  const liberar = modulos.get('scripts/remover-mascaras.bas').toString('latin1');
+  assert.match(liberar, /pc\.ExtractShapes[\s\S]*If arte.Count = quantidade And quantidade > 0 Then\s+s\.Delete/);
+}));
+
+// O painel legado continua no repositório, fora do pacote padrão.
+assincronos.push(test('Recursos legados da barra CorelDRAW', () => {
+  const cdMap = new Map();
+  const legado = path.join(RAIZ, 'plugins/coreldraw-toolbar');
+  for (const nome of fs.readdirSync(legado, { recursive: true })) {
+    const local = path.join(legado, nome);
+    if (fs.statSync(local).isFile()) cdMap.set(nome.split(path.sep).join('/'), fs.readFileSync(local));
+  }
   const cdBas = cdMap.get('IBD_InstalarBarraFerramentas.bas').toString('utf8');
   assert.match(cdBas, /Attribute VB_Name = "IBD_BarraFerramentas"/);
   assert.match(cdBas, /\.AddCustomButton\b/);
@@ -358,18 +392,18 @@ assincronos.push(test('criar-plugin.mjs gera pacotes customizados com icone e co
       nome: 'Faca Rapida',
       icone: 'contorno-offset',
       cor: '#ec4899',
-      formato: 'coreldraw-barra',
+      formato: 'coreldraw-scripts',
       saida: cdOut
     });
     const cdEntries = lerZip(fs.readFileSync(cdOut));
-    conferirIco(cdEntries.get('icones/faca-rapida.ico'), 32);
-    assert.match(cdEntries.get('IBD_InstalarCustom.bas').toString('utf8'), /Faca Rapida/);
+    assert.deepEqual([...cdEntries.keys()], ['scripts/deslocamento-expandir-contorno.bas']);
+    assert.match([...cdEntries.values()][0].toString('latin1'), /Public Sub DeslocarExpandirContorno\(\)\r\n/);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 }));
 
-assincronos.push(test('site/src/plugin-builder.js gera .ccx, CEP .zip e CorelDRAW .zip/.ico validos em navegador simulado', async () => {
+assincronos.push(test('site/src/plugin-builder.js gera .ccx, CEP .zip e CorelDRAW .zip validos em navegador simulado', async () => {
   const ctx = {
     window: {},
     self: {},
@@ -406,12 +440,12 @@ assincronos.push(test('site/src/plugin-builder.js gera .ccx, CEP .zip e CorelDRA
     iconeId: 'guia-interna',
     corHex: '#68a8e8',
     fundoHex: '#142234',
-    formato: 'coreldraw-barra',
+    formato: 'coreldraw-scripts',
     obterCodigo: () => 'Attribute VB_Name = "IBD_M"\nPublic Sub Run()\nEnd Sub\n'
   });
   const cdZip = lerZip(pkgCd.bytes);
-  conferirIco(cdZip.get('icones/margem-corel.ico'), 32);
-  assert.match(cdZip.get('IBD_InstalarCustom.bas').toString('utf8'), /SetIcon2/);
+  assert.deepEqual([...cdZip.keys()], ['scripts/margem-seguranca-guias.bas']);
+  assert.match([...cdZip.values()][0].toString('latin1'), /Public Sub Run\(\)\r\n/);
 }));
 
 assincronos.push(test('IBD.ui.formulario Visual 2.0 suporta grupo, presets, cores, onDraw e resumo no ES3', () => {

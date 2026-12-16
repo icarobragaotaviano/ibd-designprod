@@ -98,6 +98,118 @@
       ]
     },
     {
+      "id": "coreldraw/abrir-gabarito",
+      "titulo": "Abrir gabarito SVG",
+      "descricao": "Abre gabarito.svg ao lado do documento ou na pasta Documentos.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/abrir-gabarito.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "abrir gabarito"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/abrir-pasta-scripts",
+      "titulo": "Abrir pasta de macros",
+      "descricao": "Abre a pasta GMS do perfil do CorelDRAW no Explorer.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "organizacao",
+      "arquivo": "apps/coreldraw/scripts/abrir-pasta-scripts.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "abrir pasta scripts"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/auditar-arte",
+      "titulo": "Auditar arte",
+      "descricao": "Lista RGB, cobertura de tinta, sobreimpressão, textos, filetes e resolução por página.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "auditoria",
+      "arquivo": "apps/coreldraw/scripts/auditar-arte.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "auditar arte"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/caderno-parametrico",
+      "titulo": "Caderno paramétrico",
+      "descricao": "Monta capa e miolo A5 numerado com pauta, grade, pontos ou páginas livres.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/caderno-parametrico.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "caderno parametrico"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/calendario-anual",
+      "titulo": "Calendário anual",
+      "descricao": "Gera 12 páginas com datas editáveis, domingos e feriados nacionais fixos em destaque.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/calendario-anual.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "calendario anual"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/camada-tecnica",
+      "titulo": "Camada técnica",
+      "descricao": "Duplica curvas fechadas em camada de corte, vinco ou branco com a tinta especial de referência.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "contorno-offset",
+      "arquivo": "apps/coreldraw/scripts/camada-tecnica.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "camada tecnica"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/conferir-corte",
+      "titulo": "Conferir corte",
+      "descricao": "Relata curvas abertas, possíveis duplicatas e dimensões menores que a fresa.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "auditoria",
+      "arquivo": "apps/coreldraw/scripts/conferir-corte.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "conferir corte"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
       "id": "coreldraw/criar-papel-padrao",
       "titulo": "Criar documento ou página em papel padrão",
       "descricao": "Cria novo documento, nova página ou ajusta a página ativa nos papéis padrão Nobel (T9, T8, T4) e formatos gráficos/ISO (A4, A5, A3, SRA3 e outros).",
@@ -105,7 +217,7 @@
       "tipo": "script",
       "icone": "papel",
       "arquivo": "apps/coreldraw/scripts/criar-papel-padrao.bas",
-      "versao": "1.0.0",
+      "versao": "2.0.0",
       "tags": [
         "papel",
         "nobel",
@@ -128,7 +240,7 @@
       "tipo": "script",
       "icone": "peca",
       "arquivo": "apps/coreldraw/scripts/criar-peca-padrao.bas",
-      "versao": "1.0.0",
+      "versao": "2.0.0",
       "tags": [
         "peca",
         "cartao",
@@ -148,7 +260,7 @@
       "tipo": "script",
       "icone": "contorno-offset",
       "arquivo": "apps/coreldraw/scripts/deslocamento-expandir-contorno.bas",
-      "versao": "1.1.0",
+      "versao": "2.0.0",
       "tags": [
         "contorno",
         "deslocamento",
@@ -160,6 +272,198 @@
       "doc": "docs/ferramentas-vetor.md"
     },
     {
+      "id": "coreldraw/enobrecimento",
+      "titulo": "Verniz e hot stamping",
+      "descricao": "Gera máscara em tinta especial, PDF da arte, prova e máscara K100.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/enobrecimento.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "enobrecimento"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/estruturas-calendario",
+      "titulo": "Estrutura de calendário",
+      "descricao": "Desenha faca, vincos e encaixe de uma base de mesa de 210 mm.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/estruturas-calendario.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "estruturas calendario"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/exportar-corte",
+      "titulo": "Exportar corte",
+      "descricao": "Exporta a seleção de curvas fechadas em SVG ou DXF.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "contorno-offset",
+      "arquivo": "apps/coreldraw/scripts/exportar-corte.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "exportar corte"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/exportar-pranchetas",
+      "titulo": "Exportar páginas",
+      "descricao": "Salva cada página em PNG, JPG ou PDF em uma pasta nova ao lado do CDR.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "exportar",
+      "arquivo": "apps/coreldraw/scripts/exportar-pranchetas.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "exportar pranchetas"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/fechar-pdf",
+      "titulo": "Fechar PDF",
+      "descricao": "Publica o documento inteiro em PDF com texto em curvas e sem marcas.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "pdf",
+      "arquivo": "apps/coreldraw/scripts/fechar-pdf.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "fechar pdf"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/gabaritos-pre-impressao",
+      "titulo": "Gabaritos de pré-impressão",
+      "descricao": "Cria moldes com sangria, margem de segurança e guias de lombada opcional.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/gabaritos-pre-impressao.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "gabaritos pre impressao"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/guias-selecao-margem",
+      "titulo": "Guias da seleção",
+      "descricao": "Cria quatro guias externas com margem de 3 mm.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "remendo",
+      "arquivo": "apps/coreldraw/scripts/guias-selecao-margem.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "guias selecao margem"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/imposicao-arte-corte",
+      "titulo": "Imposição de arte e corte",
+      "descricao": "Distribui a seleção em folhas de arte e faca com cruzes de registro.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/imposicao-arte-corte.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "imposicao arte corte"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/imposicao-frente-verso",
+      "titulo": "Frente e verso",
+      "descricao": "Repete cada par de páginas em grade com virada lateral ou pelo topo.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/imposicao-frente-verso.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "imposicao frente verso"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/imposicao-livretos",
+      "titulo": "Livretos",
+      "descricao": "Impõe páginas para grampo canoa, incluindo brancos e marcas de dobra.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/imposicao-livretos.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "imposicao livretos"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/impressao-e-corte",
+      "titulo": "Impressão e corte",
+      "descricao": "Monta arte e faca, cria cruzes de registro e exporta PDF e PLT.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/impressao-e-corte.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "impressao e corte"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/marcas-corte-vinco",
+      "titulo": "Corte e vinco",
+      "descricao": "Marca os cantos e a dobra central fora da sangria da seleção.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/marcas-corte-vinco.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "marcas corte vinco"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
       "id": "coreldraw/margem-seguranca-guias",
       "titulo": "Criar margem de segurança interna (guias)",
       "descricao": "Cria quatro linhas-guia internas (esq., dir., base e topo) com a margem em mm para dentro da página ativa ou de todas as páginas.",
@@ -167,7 +471,7 @@
       "tipo": "script",
       "icone": "guia-interna",
       "arquivo": "apps/coreldraw/scripts/margem-seguranca-guias.bas",
-      "versao": "1.1.0",
+      "versao": "2.0.0",
       "tags": [
         "guias",
         "margem",
@@ -178,6 +482,134 @@
       "doc": "docs/ferramentas-vetor.md"
     },
     {
+      "id": "coreldraw/mascara-objeto",
+      "titulo": "Máscara da seleção",
+      "descricao": "Cria um PowerClip retangular nos limites visíveis da seleção.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/mascara-objeto.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "mascara objeto"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/mascara-prancheta",
+      "titulo": "Máscara da página",
+      "descricao": "Envolve os objetos editáveis da página em um PowerClip.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/mascara-prancheta.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "mascara prancheta"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/organizacao-documento",
+      "titulo": "Organizar documento",
+      "descricao": "Renomeia páginas e separa textos, imagens e vetores em camadas.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/organizacao-documento.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "organizacao documento"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/preflight-digital",
+      "titulo": "Preflight digital",
+      "descricao": "Audita cores e resolução por página e publica com o estilo PDF/X configurado.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "auditoria",
+      "arquivo": "apps/coreldraw/scripts/preflight-digital.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "preflight digital"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/preflight-express",
+      "titulo": "Preflight rápido",
+      "descricao": "Corrige pretos compostos finos e converte textos em curvas numa cópia CDR.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "auditoria",
+      "arquivo": "apps/coreldraw/scripts/preflight-express.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "preflight express"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/remendo-adesivo",
+      "titulo": "Remendo de adesivo",
+      "descricao": "Recorta uma cópia da seleção em novo documento, incluindo margem.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "remendo",
+      "arquivo": "apps/coreldraw/scripts/remendo-adesivo.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "remendo adesivo"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/remover-mascaras",
+      "titulo": "Remover máscaras de recorte",
+      "descricao": "Extrai PowerClips aninhados em todas as páginas e remove os recipientes vazios.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/remover-mascaras.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "remover mascaras"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
+      "id": "coreldraw/retangulo-prancheta",
+      "titulo": "Retângulo da página",
+      "descricao": "Desenha um retângulo sem preenchimento do tamanho da página.",
+      "app": "coreldraw",
+      "tipo": "script",
+      "icone": "acao",
+      "arquivo": "apps/coreldraw/scripts/retangulo-prancheta.bas",
+      "versao": "1.0.0",
+      "tags": [
+        "coreldraw",
+        "vba",
+        "retangulo prancheta"
+      ],
+      "doc": "docs/coreldraw.md"
+    },
+    {
       "id": "coreldraw/texto-dimensoes-objeto",
       "titulo": "Cotar dimensões da seleção em texto",
       "descricao": "Mede a caixa delimitadora da seleção na unidade escolhida (mm, cm, m, px, in ou pt) e cria texto artístico L × A na camada 01_TEXTOS.",
@@ -185,7 +617,7 @@
       "tipo": "script",
       "icone": "cotas",
       "arquivo": "apps/coreldraw/scripts/texto-dimensoes-objeto.bas",
-      "versao": "1.1.0",
+      "versao": "2.0.0",
       "tags": [
         "dimensoes",
         "medida",

@@ -2,7 +2,7 @@
 /**
  * Criador de plugin com icone personalizado ("iconezinho").
  * Transforma um unico script ou uma selecao de favoritos em um pacote
- * instalavel para o software escolhido (UXP .ccx, CEP .zip, CorelDRAW .zip + .ico,
+ * instalavel para o software escolhido (UXP .ccx, CEP .zip, CorelDRAW .zip,
  * painel ScriptUI do After Effects .jsx ou bundle TraceDraw .js).
  *
  * Uso:
@@ -13,7 +13,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { criarZip } from './lib/zip.mjs';
-import { ICONES, PALETA_ICONES, resolverIconeId, iconeSvg, gerarPngIcone, gerarIcoIcone } from './lib/icones.mjs';
+import { ICONES, PALETA_ICONES, resolverIconeId, iconeSvg, gerarPngIcone } from './lib/icones.mjs';
 import { resolverIncludes, montarArquivoPublicavel } from './lib/incluir.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -39,7 +39,7 @@ function inferirFormato(selecionadas) {
   if (apps.length === 1) {
     if (apps[0] === 'photoshop') return 'photoshop-uxp';
     if (apps[0] === 'indesign') return 'indesign-uxp';
-    if (apps[0] === 'coreldraw') return 'coreldraw-barra';
+    if (apps[0] === 'coreldraw') return 'coreldraw-scripts';
     if (apps[0] === 'tracedraw') return 'tracedraw';
     if (apps[0] === 'aftereffects') return 'aftereffects-painel';
     return 'adobe-cep';
@@ -217,55 +217,18 @@ async function rodar(t) {
     return { arquivo: destCcx, formato: ehInDesign ? 'indesign-uxp' : 'photoshop-uxp', bytes: buf.length, icone: iconeId };
   }
 
-  /* 2. CorelDRAW Barra + Icone (.zip com .bas + .ico) ----------------- */
-  if (formatoReal === 'coreldraw-barra' || formatoReal === 'coreldraw') {
-    const icoName = `${slug}.ico`;
-    const entradas = [
-      { nome: `icones/${icoName}`, dados: gerarIcoIcone(iconeId, 32, cor, fundo) }
-    ];
-    const macros = [];
-    for (const f of selecionadas) {
-      const code = standaloneMap.get(f.id);
-      const base = path.basename(f.arquivo);
-      entradas.push({ nome: `scripts/${base}`, dados: Buffer.from(code, 'utf8') });
-      const vbName = (code.match(/^Attribute\s+VB_Name\s*=\s*"([^"]+)"/m) || [])[1] || `IBD_${slug}`;
-      const subName = (code.match(/^Public\s+Sub\s+([A-Za-z0-9_]+)\s*\(/m) || [])[1] || 'Executar';
-      macros.push({ titulo: f.titulo, macro: `GlobalMacros.${vbName}.${subName}` });
-    }
-
-    const barMod = (`Attribute VB_Name = "IBD_${slug.replace(/[^a-z0-9]/gi, '').slice(0, 18)}"
-Option Explicit
-Public Sub InstalarBarraPersonalizada()
-    Const BAR_NOME As String = "${nomeFinal.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[—–]/g, '-')}"
-    Const CUI_BAR_TOP As Long = 1
-    Const CAT_MACROS As String = "2cc24a3e-fe24-4708-9a74-9c75406eebcd"
-    Dim bar As CommandBar, btn As Object, pastaIcones As String, i As Long
-    pastaIcones = InputBox("Pasta onde extraiu '${icoName}' (com \\ no final):", BAR_NOME, "C:\\IBD_Custom\\icones\\")
-    If Trim$(pastaIcones) = "" Then Exit Sub
-    If Right$(pastaIcones, 1) <> "\\" And Right$(pastaIcones, 1) <> "/" Then pastaIcones = pastaIcones & "\\"
-    For i = FrameWork.CommandBars.Count To 1 Step -1
-        If FrameWork.CommandBars(i).Name = BAR_NOME Then FrameWork.CommandBars(i).Delete
-    Next i
-    Set bar = FrameWork.CommandBars.Add(BAR_NOME, CUI_BAR_TOP, False)
-${macros.map((m) => {
-  const cap = m.titulo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[—–]/g, '-');
-  return `    Set btn = bar.Controls.AddCustomButton(CAT_MACROS, "${m.macro}")
-    If Not btn Is Nothing Then
-        btn.Caption = "${cap}"
-        On Error Resume Next
-        btn.SetIcon2 pastaIcones & "${icoName}"
-        If Err.Number <> 0 Then btn.SetCustomIcon pastaIcones & "${icoName}"
-        On Error GoTo 0
-    End If`;
-}).join('\n')}
-    bar.Visible = True
-End Sub
-`).replace(/\r?\n/g, '\r\n');
-    entradas.push({ nome: 'IBD_InstalarCustom.bas', dados: Buffer.from(barMod, 'utf8') });
+  // Aceita o identificador antigo em automações, mas entrega apenas módulos.
+  if (['coreldraw-scripts', 'coreldraw-barra', 'coreldraw'].includes(formatoReal)) {
+    const entradas = selecionadas.map(f => {
+      if (f.app !== 'coreldraw' || !/\.bas$/i.test(f.arquivo)) throw new Error('Selecione apenas macros do CorelDRAW.');
+      const texto = standaloneMap.get(f.id).replace(/\r?\n/g, '\r\n').replace(/[–—]/g, '-');
+      if (/[^\x00-\xff]/.test(texto)) throw new Error('Caractere fora do Latin-1 em ' + f.arquivo);
+      return { nome: 'scripts/' + path.basename(f.arquivo), dados: Buffer.from(texto, 'latin1') };
+    });
     const buf = criarZip(entradas);
     const dest = saida || path.join(dirDist, `custom-coreldraw-${slug}.zip`);
     await writeFile(dest, buf);
-    return { arquivo: dest, formato: 'coreldraw-barra', bytes: buf.length, icone: iconeId };
+    return { arquivo: dest, formato: 'coreldraw-scripts', bytes: buf.length, icone: iconeId };
   }
 
   /* 3. After Effects Painel Encaixavel (.jsx standalone) ---------------- */

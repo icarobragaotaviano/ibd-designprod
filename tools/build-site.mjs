@@ -203,10 +203,10 @@ async function empacotarPainel() {
       icone: 'organizacao'
     },
     {
-      id: 'coreldraw-toolbar',
-      titulo: 'CorelDRAW (Barra com Ícones .ico)',
-      descricao: 'Módulos VBA + pacote de ícones 32×32 (.ico) e macro instaladora que cria a barra de ferramentas pronta no CorelDRAW.',
-      arquivo: `${marca.id}-coreldraw-barra-${marca.versao}.zip`,
+      id: 'coreldraw-scripts',
+      titulo: 'CorelDRAW (scripts VBA)',
+      descricao: 'Uma pasta de macros .bas para importar no editor VBA do CorelDRAW. Sem painel ou instalador.',
+      arquivo: `${marca.id}-coreldraw-scripts-${marca.versao}.zip`,
       icone: 'contorno-offset'
     }
   ];

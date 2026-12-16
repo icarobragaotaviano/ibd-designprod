@@ -3,71 +3,14 @@ Attribute VB_Name = "IBD_MargemSegurancaGuias"
 ' @ibd-titulo Criar margem de segurança interna (guias)
 ' @ibd-descricao Cria quatro linhas-guia internas (esq., dir., base e topo) com a margem em mm para dentro da página ativa ou de todas as páginas.
 ' @ibd-app coreldraw
-' @ibd-versao 1.1.0
+' @ibd-versao 2.0.0
 ' @ibd-tags guias, margem, seguranca, pagina, coreldraw
 ' @ibd-doc docs/ferramentas-vetor.md
 
 Option Explicit
 
 Public Sub CriarMargemSeguranca()
-    Dim doc As Document
-    Dim origUnit As cdrUnit
-    Dim entrada As String
-    Dim valorMm As Double
-    Dim aplicarTodas As Boolean
-    Dim respEscopo As VbMsgBoxResult
-    Dim infoPag As String
-    Dim partesMarg As Variant
-    Dim msg As String
-
-    If ActiveDocument Is Nothing Then
-        MsgBox "Abra um documento antes de executar esta macro.", vbExclamation, "IBD - Margem de seguranca"
-        Exit Sub
-    End If
-
-    Set doc = ActiveDocument
-    origUnit = doc.Unit
-    doc.Unit = cdrMillimeter
-    infoPag = Format$(doc.ActivePage.SizeWidth, "0.0") & " x " & Format$(doc.ActivePage.SizeHeight, "0.0") & " mm"
-    doc.Unit = origUnit
-
-    entrada = InputBox( _
-        "Pagina ativa: " & infoPag & vbCrLf & _
-        "Predefinicoes: 3 | 5 | 10 | 15 | 20 mm (aceita mm, cm, m, in, pt ou px)" & vbCrLf & _
-        "Para aplicar em todas as paginas sem perguntar, adicione ';T' (ex: 5;T):", _
-        "IBD - Margem de seguranca (guias)", _
-        "5")
-    If Trim$(entrada) = "" Then Exit Sub
-
-    aplicarTodas = False
-    partesMarg = Split(entrada, ";")
-    entrada = partesMarg(0)
-    If UBound(partesMarg) >= 1 Then
-        If UCase$(Trim$(partesMarg(1))) = "T" Then aplicarTodas = True
-    End If
-
-    valorMm = ConverterParaMm(entrada)
-    If valorMm <= 0# Then
-        MsgBox "Informe um valor numerico maior que zero.", vbExclamation, "IBD - Margem de seguranca"
-        Exit Sub
-    End If
-
-    If Not aplicarTodas And doc.Pages.Count > 1 Then
-        respEscopo = MsgBox( _
-            "Aplicar guias de margem de " & Format$(valorMm, "0.0") & " mm em todas as " & doc.Pages.Count & " paginas?" & vbCrLf & _
-            "(Nao = somente pagina ativa)", _
-            vbYesNoCancel + vbQuestion, _
-            "IBD - Escopo da margem")
-        If respEscopo = vbCancel Then Exit Sub
-        aplicarTodas = (respEscopo = vbYes)
-    End If
-
-    msg = ExecutarMargemSeguranca(valorMm, aplicarTodas)
-    If Left$(msg, 5) = "ERRO:" Then
-        MsgBox Mid$(msg, 6), vbExclamation, "IBD - Margem de seguranca"
-    ElseIf Len(msg) > 0 Then
-        MsgBox msg, vbInformation, "IBD - Margem de seguranca"
-    End If
+    Debug.Print ExecutarMargemSeguranca(5, False)
 End Sub
 
 Public Function ExecutarMargemSeguranca(ByVal valorMm As Double, ByVal aplicarTodas As Boolean) As String

@@ -5,7 +5,7 @@
  *  - indesign-uxp     -> dist/<marca>-indesign-uxp-<versao>.{ccx,zip}
  *  - adobe-cep        -> dist/<marca>-adobe-cep-<versao>.zip
  *  - aftereffects-dock-> dist/<marca>-aftereffects-painel-<versao>.zip
- *  - coreldraw-toolbar-> dist/<marca>-coreldraw-barra-<versao>.zip
+ *  - coreldraw-scripts-> dist/<marca>-coreldraw-scripts-<versao>.zip
  *
  * Uso:
  *   npm run build:plugin            (gera photoshop-uxp)
@@ -16,17 +16,8 @@ import { readFile, writeFile, readdir, cp, rm, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { criarZip } from './lib/zip.mjs';
-import { gerarPngIcone, gerarIcoIcone, gerarCodigoIconesJs, resolverIconeId } from './lib/icones.mjs';
+import { gerarPngIcone, gerarCodigoIconesJs, resolverIconeId } from './lib/icones.mjs';
 import { resolverIncludes, montarArquivoPublicavel } from './lib/incluir.mjs';
-import {
-  gerarPainelCorelHta,
-  gerarAttachPs1,
-  gerarPainelAbrirBas,
-  gerarInstaladorBarraBas,
-  gerarAbrirPainelBat,
-  gerarInstalarCorelBat
-} from './lib/corel-panel.mjs';
-
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const marca = JSON.parse(await readFile(path.join(RAIZ, 'brand.config.json'), 'utf8'));
 const catalogo = JSON.parse(await readFile(path.join(RAIZ, 'catalog.json'), 'utf8'));
@@ -427,84 +418,20 @@ ${entradas.join(',\n')}
   console.log(`Plugin aftereffects-dock pronto: dist/${base}.zip — ${caminhos.length} arquivos, ${(pacote.length / 1024).toFixed(0)} KB.`);
 }
 
-async function buildCorelDrawToolbar() {
-  const DIR = path.join(RAIZ, 'plugins', 'coreldraw-toolbar');
-  await rm(DIR, { recursive: true, force: true });
-  await mkdir(path.join(DIR, 'scripts'), { recursive: true });
-  await mkdir(path.join(DIR, 'icones'), { recursive: true });
-
-  await writeFile(
-    path.join(DIR, 'icones', 'painel-ibd.ico'),
-    gerarIcoIcone('organizacao', 32, marca.cores.acento, marca.cores.fundo)
-  );
-
-  const toolsCorel = (catalogo.ferramentas || []).filter((f) => f.app === 'coreldraw' && f.tipo === 'script');
-  const macros = [
-    {
-      titulo: `Painel ${marca.nome}`,
-      macro: 'GlobalMacros.IBD_PainelCorel.AbrirPainelIBD',
-      ico: 'painel-ibd.ico'
-    }
-  ];
-
-  for (const f of toolsCorel) {
-    const raw = await readFile(path.join(RAIZ, f.arquivo), 'utf8');
-    const pronto = montarArquivoPublicavel(f, marca, raw, []);
-    const baseBas = path.basename(f.arquivo);
-    await writeFile(path.join(DIR, 'scripts', baseBas), pronto, 'utf8');
-
-    const slug = f.id.split('/').pop();
-    const icoName = `${slug}.ico`;
-    const iconeId = f.icone || resolverIconeId(f.id, f.tipo);
-    await writeFile(
-      path.join(DIR, 'icones', icoName),
-      gerarIcoIcone(iconeId, 32, marca.cores.acento, marca.cores.fundo)
-    );
-
-    const vbName = (raw.match(/^Attribute\s+VB_Name\s*=\s*"([^"]+)"/m) || [])[1] || `IBD_${slug}`;
-    const subName = (raw.match(/^Public\s+Sub\s+([A-Za-z0-9_]+)\s*\(/m) || [])[1] || 'Executar';
-    macros.push({
-      titulo: f.titulo,
-      macro: `GlobalMacros.${vbName}.${subName}`,
-      ico: icoName
-    });
+async function buildCorelScripts() {
+  const entradas = [];
+  for (const f of catalogo.ferramentas) {
+    if (f.app !== 'coreldraw' || f.tipo !== 'script') continue;
+    const fonte = await readFile(path.join(RAIZ, f.arquivo), 'utf8');
+    // O editor VBA no Windows em português importa módulos ANSI com CRLF.
+    const texto = fonte.replace(/\r?\n/g, '\r\n');
+    if (/[^\x00-\xff]/.test(texto)) throw new Error('Caractere fora do Latin-1 em ' + f.arquivo);
+    entradas.push({ nome: 'scripts/' + path.basename(f.arquivo), dados: Buffer.from(texto, 'latin1') });
   }
-
-  await writeFile(path.join(DIR, 'IBD_Painel_Corel.hta'), gerarPainelCorelHta(marca, catalogo), 'utf8');
-  await writeFile(path.join(DIR, 'Attach-Painel-Corel.ps1'), gerarAttachPs1(marca), 'utf8');
-  await writeFile(path.join(DIR, 'Abrir-Painel-CorelDRAW.bat'), gerarAbrirPainelBat(), 'utf8');
-  await writeFile(path.join(DIR, 'Instalar-CorelDRAW.bat'), gerarInstalarCorelBat(marca), 'utf8');
-  await writeFile(path.join(DIR, 'IBD_PainelCorel.bas'), gerarPainelAbrirBas(marca), 'utf8');
-  await writeFile(path.join(DIR, 'IBD_InstalarBarraFerramentas.bas'), gerarInstaladorBarraBas(marca, macros), 'utf8');
-
-  await writeFile(
-    path.join(DIR, 'Instalar-LeiaMe.txt'),
-    [
-      `${marca.nome} Ferramentas - Painel Universal + Barra de Icones para CorelDRAW (v${marca.versao})`,
-      'Compativel com QUALQUER versao do CorelDRAW (X3 a 2025+, 32 e 64 bits).',
-      '',
-      'MODO RAPIDO (recomendado - zero VBA necessario):',
-      '1. Extraia este ZIP e execute "Instalar-CorelDRAW.bat".',
-      '2. O painel IBD abre automaticamente encaixado na borda do CorelDRAW (igual ao painel do Illustrator)',
-      '   e cria um atalho "IBD Painel - CorelDRAW" na Area de Trabalho.',
-      '3. Nele voce tem busca, favoritos, mostrar/ocultar funcoes, papeis Nobel/ISO, pecas comuns, margem, cotas e contorno.',
-      '',
-      'MODO BARRA FIXA DENTRO DO CORELDRAW (opcional):',
-      '1. No CorelDRAW, abra o editor VBA (Alt + F11).',
-      '2. Clique direito em GlobalMacros > Importar Arquivo... e importe:',
-      '   - Todos os arquivos .bas da pasta scripts\\',
-      '   - IBD_PainelCorel.bas',
-      '   - IBD_InstalarBarraFerramentas.bas',
-      '3. Execute a macro GlobalMacros.IBD_BarraFerramentas.InstalarBarraIBD (F5).',
-      '4. A barra "IBD Ferramentas" aparecera no topo do CorelDRAW com o botao "Painel IBD" + todos os iconezinhos!'
-    ].join('\n') + '\n',
-    'utf8'
-  );
-
-  const { caminhos, pacote } = await ziparDiretorio(DIR);
-  const base = `${marca.id}-coreldraw-barra-${marca.versao}`;
-  await writeFile(path.join(DIST, `${base}.zip`), pacote);
-  console.log(`Plugin coreldraw-toolbar pronto: dist/${base}.zip — ${caminhos.length} arquivos, ${(pacote.length / 1024).toFixed(0)} KB.`);
+  if (!entradas.length) throw new Error('Nenhum módulo CorelDRAW no catálogo');
+  const nome = marca.id + '-coreldraw-scripts-' + marca.versao + '.zip';
+  await writeFile(path.join(DIST, nome), criarZip(entradas));
+  console.log('CorelDRAW: ' + entradas.length + ' módulos em dist/' + nome);
 }
 
 const builders = {
@@ -512,7 +439,7 @@ const builders = {
   'indesign-uxp': buildInDesignUxp,
   'adobe-cep': buildAdobeCep,
   'aftereffects-dock': buildAfterEffectsDock,
-  'coreldraw-toolbar': buildCorelDrawToolbar
+  'coreldraw-scripts': buildCorelScripts
 };
 
 const arg = process.argv[2] || 'photoshop-uxp';

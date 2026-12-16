@@ -3,7 +3,7 @@ Attribute VB_Name = "IBD_CriarPapelPadrao"
 ' @ibd-titulo Criar documento ou página em papel padrão
 ' @ibd-descricao Cria novo documento, nova página ou ajusta a página ativa nos papéis padrão Nobel (T9, T8, T4) e formatos gráficos/ISO (A4, A5, A3, SRA3 e outros).
 ' @ibd-app coreldraw
-' @ibd-versao 1.0.0
+' @ibd-versao 2.0.0
 ' @ibd-tags papel, nobel, pagina, documento, formato, a4, a5, t4, t8, t9, coreldraw
 
 Option Explicit
@@ -22,66 +22,7 @@ Public Function ObterListaPapeis() As Variant
 End Function
 
 Public Sub CriarPapelPadrao()
-    Dim lista As Variant
-    Dim menu As String
-    Dim i As Long
-    Dim p As Variant
-    Dim entrada As String
-    Dim partes As Variant
-    Dim idx As Long
-    Dim modo As String
-    Dim ori As String
-    Dim sangria As Double
-    Dim margem As Double
-    Dim wMm As Double, hMm As Double
-    Dim nomeFmt As String
-    Dim msg As String
-
-    lista = ObterListaPapeis()
-    menu = "Escolha o numero do papel (ou digite LxA em mm):" & vbCrLf
-    For i = 0 To 11
-        p = Split(lista(i), "|")
-        menu = menu & (i + 1) & ") " & p(0) & " (" & p(1) & "x" & p(2) & ")   "
-        If (i Mod 2) = 1 Then menu = menu & vbCrLf
-    Next i
-    menu = menu & vbCrLf & "13-29: A2..A0, Carta, Oficio, B4..B6, Meia folha, 64x88, BB, 76x112" & vbCrLf & _
-           "Opcional: numero ; modo (D=Novo Doc, P=Nova Pagina, R=Redim Pagina) ; ori (V/H) ; margemMm ; sangriaMm"
-
-    entrada = InputBox(menu, "IBD - Criar papel padrao (Nobel + ISO)", "3;D;V;5;0")
-    If Trim$(entrada) = "" Then Exit Sub
-
-    partes = Split(entrada, ";")
-    modo = "D"
-    ori = ""
-    margem = 5#
-    sangria = 0#
-    If UBound(partes) >= 1 Then modo = UCase$(Trim$(partes(1)))
-    If UBound(partes) >= 2 Then ori = UCase$(Trim$(partes(2)))
-    If UBound(partes) >= 3 Then margem = Val(Replace(Trim$(partes(3)), ",", "."))
-    If UBound(partes) >= 4 Then sangria = Val(Replace(Trim$(partes(4)), ",", "."))
-
-    If InStr(1, partes(0), "x", vbTextCompare) > 0 Then
-        Dim dims As Variant
-        dims = Split(LCase$(Trim$(partes(0))), "x")
-        wMm = Val(Replace(dims(0), ",", "."))
-        hMm = Val(Replace(dims(1), ",", "."))
-        nomeFmt = "Papel " & wMm & "x" & hMm
-    Else
-        idx = CLng(Val(Trim$(partes(0)))) - 1
-        If idx < 0 Or idx > UBound(lista) Then
-            MsgBox "Numero de formato invalido (1 a " & (UBound(lista) + 1) & ").", vbExclamation, "IBD - Papel padrao"
-            Exit Sub
-        End If
-        p = Split(lista(idx), "|")
-        nomeFmt = CStr(p(0))
-        wMm = Val(p(1))
-        hMm = Val(p(2))
-    End If
-
-    msg = ExecutarCriarPapel(nomeFmt, wMm, hMm, ori, modo, margem, sangria)
-    If Left$(msg, 5) = "ERRO:" Then
-        MsgBox Mid$(msg, 6), vbExclamation, "IBD - Papel padrao"
-    End If
+    Debug.Print ExecutarCriarPapel("A4", 210, 297, "V", "D", 5, 3)
 End Sub
 
 Public Function ExecutarCriarPapel( _
@@ -120,7 +61,7 @@ Public Function ExecutarCriarPapel( _
     If modo = "" Then modo = "D"
 
     On Error GoTo ErrHandler
-    If modo = "D" Or ActiveDocument Is Nothing Then
+    If modo = "D" Or Documents.Count = 0 Then
         Set doc = Application.CreateDocument
         origUnit = doc.Unit
         doc.Unit = cdrMillimeter
@@ -170,7 +111,7 @@ Public Function ExecutarCriarPapel( _
         doc.EndCommandGroup
         grupoIniciado = False
     End If
-    doc.Unit = cdrMillimeter
+    If modo <> "D" Then doc.Unit = origUnit
     On Error Resume Next
     ActiveWindow.ActiveView.ToFitPage
     On Error GoTo 0
